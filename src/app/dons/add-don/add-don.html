@@ -1,0 +1,36 @@
+<div class="add-don-container">
+  <!-- Section du dégradé -->
+  <div class="gradient-header">
+    <h2>Ajouter un Don</h2>
+  </div>
+
+  <!-- Section du formulaire centré -->
+  <div class="form-section">
+    <form (ngSubmit)="onSubmit()">
+      <label>Nom du don</label>
+      <input type="text" [(ngModel)]="don.nom" name="nom" required>
+
+      <label>Type</label>
+      <input type="text" [(ngModel)]="don.type" name="type" required>
+
+      <label>Montant</label>
+      <input type="number" [(ngModel)]="don.montant" name="montant" required>
+
+      <label>Description</label>
+      <textarea [(ngModel)]="don.description" name="description"></textarea>
+
+      <button type="submit">Ajouter le Don</button>
+    </form>
+  </div>
+
+  <!-- Section liste des dons -->
+  <div class="donation-list-section">
+    <h3>Liste des Dons</h3>
+    <ul class="donation-list">
+      <li *ngFor="let d of dons">
+        <strong>{{ d.nom }}</strong> ({{ d.type }}) — {{ d.montant }} DT
+        <p>{{ d.description }}</p>
+      </li>
+    </ul>
+  </div>
+</div>

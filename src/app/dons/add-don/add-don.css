@@ -1,0 +1,224 @@
+.add-don-container {
+  max-width: 600px;
+  margin: 40px auto;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(13, 77, 102, 0.3);
+}
+
+/* Section du dégradé en haut */
+.gradient-header {
+  background: linear-gradient(135deg, #0D4D66 0%, #9FBFC5 100%);
+  padding: 40px 30px;
+  text-align: center;
+  color: white;
+}
+
+.gradient-header h2 {
+  margin: 0;
+  font-size: 2.5em;
+  font-weight: 700;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.gradient-header::after {
+ 
+  font-size: 2em;
+  display: block;
+  margin-top: 15px;
+  opacity: 0.9;
+}
+
+/* Section du formulaire centré */
+.form-section {
+  background: white;
+  padding: 40px 50px;
+  position: relative;
+}
+
+/* Cercle décoratif */
+.form-section::before {
+  content: '';
+  position: absolute;
+  top: -50px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100px;
+  height: 100px;
+  background: white;
+  border-radius: 50%;
+  z-index: 1;
+}
+
+.form-section::after {
+  content: '';
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, #0D4D66, #9FBFC5);
+  border-radius: 50%;
+  z-index: 2;
+}
+
+form {
+  position: relative;
+  z-index: 3;
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #0D4D66;
+  font-size: 1em;
+}
+
+input[type="text"],
+input[type="number"],
+textarea {
+  width: 100%;
+  padding: 14px 18px;
+  margin-bottom: 25px;
+  border: 2px solid #e1edf0;
+  border-radius: 10px;
+  font-size: 1em;
+  transition: all 0.3s ease;
+  background-color: #fafdfe;
+  font-family: inherit;
+  color: #2c3e50;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+textarea:focus {
+  outline: none;
+  border-color: #9FBFC5;
+  background-color: white;
+  box-shadow: 0 0 0 4px rgba(159, 191, 197, 0.2);
+  transform: translateY(-2px);
+}
+
+textarea {
+  height: 100px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+button[type="submit"] {
+  background: linear-gradient(135deg, #0D4D66 0%, #1a6b8c 100%);
+  color: white;
+  border: none;
+  padding: 16px 32px;
+  border-radius: 10px;
+  font-size: 1.1em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.4s ease;
+  width: 100%;
+  box-shadow: 0 6px 18px rgba(13, 77, 102, 0.3);
+  margin-top: 10px;
+}
+
+button[type="submit"]:hover {
+  background: linear-gradient(135deg, #0a3d52 0%, #155a75 100%);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px rgba(13, 77, 102, 0.4);
+}
+
+/* Section liste des dons */
+.donation-list-section {
+  background: linear-gradient(135deg, #f8fbfc 0%, #ffffff 100%);
+  padding: 40px 50px;
+  border-top: 1px solid #e1edf0;
+}
+
+.donation-list-section h3 {
+  color: #0D4D66;
+  margin: 0 0 25px 0;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #9FBFC5;
+  font-size: 1.5em;
+  font-weight: 600;
+  text-align: center;
+}
+
+.donation-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.donation-list li {
+  background: white;
+  margin-bottom: 15px;
+  padding: 20px;
+  border-radius: 10px;
+  border-left: 4px solid #9FBFC5;
+  box-shadow: 0 3px 10px rgba(13, 77, 102, 0.1);
+  transition: all 0.3s ease;
+}
+
+.donation-list li:hover {
+  transform: translateY(-3px);
+  border-left-color: #0D4D66;
+  box-shadow: 0 5px 15px rgba(13, 77, 102, 0.15);
+}
+
+.donation-list strong {
+  color: #0D4D66;
+  font-size: 1.2em;
+  display: block;
+  margin-bottom: 5px;
+}
+
+.donation-list p {
+  color: #5a6d74;
+  margin: 8px 0 0 0;
+  line-height: 1.5;
+  font-style: italic;
+}
+
+/* Animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.form-section, .donation-list-section {
+  animation: fadeIn 0.6s ease-out;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .add-don-container {
+    margin: 20px;
+    max-width: none;
+  }
+  
+  .form-section {
+    padding: 30px 25px;
+  }
+  
+  .donation-list-section {
+    padding: 30px 25px;
+  }
+  
+  .gradient-header {
+    padding: 30px 20px;
+  }
+  
+  .gradient-header h2 {
+    font-size: 2em;
+  }
+}
