@@ -1,0 +1,20 @@
+<div class="alert-container">
+  <h2>📬 Mes Alertes</h2>
+
+  <div *ngIf="notifications.length === 0" class="no-notifications">
+    🎉 Aucune alerte hi le moment.
+  </div>
+
+  <ul *ngIf="notifications.length > 0">
+    <li *ngFor="let notif of notifications" [class.read]="notif.lu">
+      <span>{{ notif.message }}</span>
+      <span>📅 {{ notif.dateEnvoi | date:'dd/MM/yyyy HH:mm' }}</span>
+      <button *ngIf="!notif.lu" (click)="markAsRead(notif.id)">✅ Marquer comme lu</button>
+      <button (click)="deleteNotification(notif.id)">🗑️ Supprimer</button>
+    </li>
+  </ul>
+
+  <div class="footer">
+    Alertes non lues: {{ getUnreadCount() }}
+  </div>
+</div>

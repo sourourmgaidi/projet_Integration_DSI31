@@ -1,0 +1,119 @@
+<div class="professional-container"> 
+  <div class="form-card">
+    <div class="form-header">
+      <div class="header-icon">
+        <i class="fas fa-file-alt"></i>
+      </div>
+      <h2>Nouvelle Demande</h2>
+      <p class="header-subtitle">Remplissez les informations nécessaires pour votre demande</p>
+    </div>
+
+    <form class="professional-form">
+      <!-- Contenu -->
+      <div class="form-group">
+        <label for="contenu" class="form-label">Description de la demande</label>
+        <div class="input-container">
+          <input
+            type="text"
+            id="contenu"
+            name="contenu"
+            [(ngModel)]="nouvelleDemande.contenu"
+            class="form-input"
+            placeholder="Décrivez votre demande en détail"
+            required
+          />
+        </div>
+      </div>
+
+      <!-- Type de demande -->
+      <div class="form-group">
+        <label for="typeDemande" class="form-label">Type de demande</label>
+        <div class="select-container">
+          <select
+            id="typeDemande"
+            name="typeDemande"
+            [(ngModel)]="nouvelleDemande.typeDemande"
+            class="form-select"
+            required
+          >
+            <option value="">--Sélectionner--</option>
+            <option value="NOURRITURE">Nourriture</option>
+            <option value="LOGEMENT">Logement</option>
+            <option value="ARGENT">Argent</option>
+            <option value="VETEMENT">Vêtement</option>
+            <option value="EDUCATION">Éducation</option>
+            <option value="SANTE">Santé</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Images -->
+      <div class="form-group">
+        <label class="form-label">Images</label>
+        <input 
+          type="file" 
+          (change)="onImagesSelected($event)" 
+          multiple 
+          accept="image/*" 
+          class="file-input"
+        />
+        
+        <!-- Prévisualisation des images -->
+        <div class="preview-images" *ngIf="imagePreviews.length > 0">
+          <div *ngFor="let preview of imagePreviews; let i = index" class="preview-item">
+            <img [src]="preview" [alt]="'Image ' + (i + 1)" class="preview-image">
+            <div class="preview-info">
+              <span class="file-name">{{ images[i]?.name }}</span>
+              <button type="button" (click)="supprimerImage(i)" class="delete-btn">
+                <i class="fas fa-trash"></i> Supprimer
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vidéos -->
+      <div class="form-group">
+        <label class="form-label">Vidéos</label>
+        <input 
+          type="file" 
+          (change)="onVideosSelected($event)" 
+          multiple 
+          accept="video/*" 
+          class="file-input"
+        />
+        
+        <!-- Liste des vidéos -->
+        <div class="preview-list" *ngIf="videos.length > 0">
+          <div *ngFor="let video of videos; let i = index" class="preview-item video-item">
+            <div class="file-icon">
+              <i class="fas fa-video"></i>
+            </div>
+            <div class="file-info">
+              <span class="file-name">{{ video.name }}</span>
+              <span class="file-size">{{ (video.size / (1024 * 1024)).toFixed(2) }} MB</span>
+            </div>
+            <button type="button" (click)="supprimerVideo(i)" class="delete-btn">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <button 
+        type="button" 
+        (click)="ajouterDemande()" 
+        class="submit-button"
+        [disabled]="!nouvelleDemande.contenu || !nouvelleDemande.typeDemande"
+      >
+        <span class="button-text">Ajouter la demande</span>
+        <i class="fas fa-paper-plane button-icon"></i>
+      </button>
+    </form>
+
+    <div class="form-footer">
+      <p><i class="fas fa-shield-alt"></i> Vos informations sont sécurisées et confidentielles</p>
+    </div>
+  </div>
+</div>

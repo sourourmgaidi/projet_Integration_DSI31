@@ -1,0 +1,48 @@
+<div class="container">
+
+  <h2>Liste des Posts</h2>
+
+  <!-- 🔎 Recherche par type -->
+  <div style="margin: 10px 0;">
+    <input type="text" placeholder="Entrer typeDemande (ex: NOURRITURE)"
+           [(ngModel)]="typeRecherche">
+    <button (click)="rechercher()">Rechercher</button>
+  </div>
+
+  <div *ngIf="posts.length === 0">
+    Aucun post trouvé.
+  </div>
+
+  <div *ngFor="let post of posts" class="post">
+
+    <!-- Auteur -->
+    <h3>
+      {{ post.user?.firstName }} {{ post.user?.lastName }}
+      <span *ngIf="!post.user">Utilisateur inconnu</span>
+    </h3>
+
+    <!-- Contenu -->
+    <p>{{ post.contenu }}</p>
+
+    <p><strong>Type :</strong> {{ post.typeDemande }}</p>
+
+    <!-- Images -->
+    <div *ngIf="post.imageUrls?.length">
+      <h4>Images :</h4>
+      <img *ngFor="let img of post.imageUrls" [src]="img"
+           style="width:150px;margin:5px;border-radius:10px;">
+    </div>
+
+    <!-- Vidéos -->
+    <div *ngIf="post.videoUrls?.length">
+      <h4>Vidéos :</h4>
+      <video *ngFor="let vid of post.videoUrls" [src]="vid"
+             width="200" controls style="margin:5px;"></video>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="stats">
+      👍 {{ post.likesCount }} | 💬 {{ post.commentsCount }}
+    </div>
+  </div>
+</div>

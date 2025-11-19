@@ -1,0 +1,68 @@
+<div *ngIf="loading">Chargement des demandes...</div>
+
+<div *ngIf="!loading && demandes.length === 0">
+  <p>Aucune demande en attente.</p>
+</div>
+
+<div *ngIf="!loading && demandes.length > 0">
+  <div *ngFor="let demande of demandes" class="demande-card">
+    <h3>{{ demande.typeDemande }} - {{ demande.contenu }}</h3>
+    
+  <p>
+  <strong>Utilisateur :</strong>
+  {{ demande.user?.firstName && demande.user?.lastName 
+       ? (demande.user?.firstName + ' ' + demande.user?.lastName)
+       : (demande.user?.identifiant || 'Inconnu') }}
+</p>
+
+
+
+    <p><strong>Date :</strong> {{ demande.dateCreation ? (demande.dateCreation | date:'short') : 'Non précisée' }}</p>
+
+    <!-- Images avec vérification sécurisée -->
+    <div *ngIf="(demande.imageUrls || []).length > 0">
+      <p><strong>Images :</strong></p>
+      <div class="images-container">
+        <img *ngFor="let img of (demande.imageUrls || [])" 
+             [src]="img" 
+             alt="Image de la demande" 
+             class="demande-image">
+      </div>
+    </div>
+
+    <!-- Vidéos avec vérification sécurisée -->
+    <div *ngIf="(demande.videoUrls || []).length > 0">
+      <p><strong>Vidéos :</strong></p>
+      <div class="videos-container">
+        <video *ngFor="let vid of (demande.videoUrls || [])" 
+               controls 
+               class="demande-video">
+          <source [src]="vid" type="video/mp4">
+          Votre navigateur ne supporte pas la lecture de vidéos.
+        </video>
+      </div>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="stats" *ngIf="demande.helpCount || demande.likesCount">
+      <small>
+        <span *ngIf="demande.helpCount">🤝 {{ demande.helpCount }} aides</span>
+        <span *ngIf="demande.likesCount">❤️ {{ demande.likesCount }} likes</span>
+        <span *ngIf="demande.commentsCount">💬 {{ demande.commentsCount }} commentaires</span>
+        <span *ngIf="demande.sharesCount">↗️ {{ demande.sharesCount }} partages</span>
+      </small>
+    </div>
+
+    <!-- Boutons d'action -->
+    <div class="actions">
+      <button class="btn-accept" (click)="accepterDemande(demande)">
+        ✅ Accepter
+      </button>
+      <button class="btn-reject" (click)="refuserDemande(demande)">
+        ❌ Refuser
+      </button>
+    </div>
+    
+    <hr>
+  </div>
+</div>
