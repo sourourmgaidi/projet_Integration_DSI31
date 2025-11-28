@@ -1,7 +1,8 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { DemandeService } from '../services/demande';
+import { DemandeService, Demande } from '../services/demande';
+import { KeycloakService } from '../services/keycloak'; // Import ajouté
 
 @Component({
   selector: 'app-demande',
@@ -14,66 +15,115 @@ export class DemandeComponent {
   nouvelleDemande = { contenu: '', typeDemande: '' };
   images: File[] = [];
   videos: File[] = [];
-  imagePreviews: string[] = []; // Miniatures
+  imagePreviews: string[] = [];
 
-  constructor(private demandeService: DemandeService) {}
+  constructor(
+    private demandeService: DemandeService,
+    private keycloakService: KeycloakService // Injection ajoutée
+  ) {}
 
-  // 📌 Gestion des images
+  // -------------------------------
+  // GESTION DES IMAGES
+  // -------------------------------
   onImagesSelected(event: any): void {
     const files: File[] = Array.from(event.target.files);
     this.images.push(...files);
 
-    // Créer les miniatures
-    for (const file of files) {
+    files.forEach(file => {
       const reader = new FileReader();
-      reader.onload = (e: any) => {
-        this.imagePreviews.push(e.target.result); // URL de l'image
-      };
+      reader.onload = (e: any) => this.imagePreviews.push(e.target.result);
       reader.readAsDataURL(file);
-    }
+    });
   }
 
-  // 📌 Gestion des vidéos
+  // -------------------------------
+  // GESTION DES VIDEOS
+  // -------------------------------
   onVideosSelected(event: any): void {
     const files: File[] = Array.from(event.target.files);
     this.videos.push(...files);
   }
 
-  // 📌 Supprimer une image
+  // -------------------------------
+  // SUPPRIMER UNE IMAGE
+  // -------------------------------
   supprimerImage(index: number): void {
     this.images.splice(index, 1);
     this.imagePreviews.splice(index, 1);
   }
 
-  // 📌 Supprimer une vidéo
+  // -------------------------------
+  // SUPPRIMER UNE VIDEO
+  // -------------------------------
   supprimerVideo(index: number): void {
     this.videos.splice(index, 1);
   }
 
-  // 📌 Ajouter une demande
+  // -------------------------------
+  // EXTRAIRE LES RÔLES DU TOKEN
+  // -------------------------------
+  private getRolesFromToken(token: string): string[] {
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      const roles = payload?.realm_access?.roles || [];
+      return roles;
+    } catch (error) {
+      console.error('Erreur lors du décodage du token', error);
+      return [];
+    }
+  }
+
+  // -------------------------------
+  // AJOUTER UNE DEMANDE - CORRIGÉ
+  // -------------------------------
   ajouterDemande(): void {
     if (!this.nouvelleDemande.contenu || !this.nouvelleDemande.typeDemande) {
       alert('Veuillez remplir tous les champs !');
       return;
     }
 
-    const userId = localStorage.getItem('userId');
-    if (!userId) {
+    // CORRECTION : Utiliser KeycloakService au lieu de localStorage
+    if (!this.keycloakService.isLoggedIn()) {
       alert('Utilisateur non connecté !');
       return;
     }
 
+    const token = this.keycloakService.getToken();
+    
+    if (!token) {
+      alert('Token non disponible !');
+      return;
+    }
+
+    console.log('Token utilisé pour la requête:', token);
+    const roles = this.getRolesFromToken(token);
+    console.log('Rôles extraits du token:', roles);
+
+    if (!roles.includes('NEEDY')) {
+      alert('L\'utilisateur n\'a pas le rôle NEEDY !');
+      return;
+    }
+
+    // ✅ Appel avec le bon service
     this.demandeService
-      .ajouterDemande(this.nouvelleDemande, this.images, this.videos, userId)
+      .ajouterDemande(this.nouvelleDemande, this.images, this.videos)
       .subscribe({
-        next: () => {
+        next: (demande: Demande) => {
           alert('Demande ajoutée avec succès !');
           this.nouvelleDemande = { contenu: '', typeDemande: '' };
           this.images = [];
           this.videos = [];
           this.imagePreviews = [];
         },
-        error: (err) => alert('Erreur : ' + err.error?.error || err.message)
+        error: (err) => {
+          console.error('Erreur ajout avec fichiers', err);
+          if (err.status === 401) {
+            alert('Erreur d\'authentification. Token peut-être expiré.');
+            this.keycloakService.logout(); // Déconnexion si token invalide
+          } else {
+            alert('Erreur : ' + (err.error?.message || err.message));
+          }
+        }
       });
   }
 }

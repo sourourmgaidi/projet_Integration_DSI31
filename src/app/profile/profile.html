@@ -1,0 +1,260 @@
+<div class="professional-container">
+  <div class="form-card">
+    <div class="form-header">
+      <div class="header-icon">
+        <i class="fas fa-user-circle"></i>
+      </div>
+      <h2>Mon Profil</h2>
+      <p class="header-subtitle">Gérez vos informations personnelles et votre compte</p>
+    </div>
+
+    <!-- Chargement -->
+    <div *ngIf="isLoading" class="loading-section">
+      <div class="spinner">⏳</div>
+      <p>Chargement de votre profil...</p>
+    </div>
+
+    <!-- Erreur -->
+    <div *ngIf="errorMessage && !isLoading" class="error-section">
+      <div class="error-icon">⚠️</div>
+      <h3>Erreur</h3>
+      <p>{{ errorMessage }}</p>
+      <button (click)="loadUserData()" class="retry-btn">🔄 Réessayer</button>
+    </div>
+
+    <!-- Contenu du profil -->
+    <div *ngIf="!isLoading && profile && !errorMessage" class="professional-form">
+      
+      <!-- Section photo de profil -->
+      <div class="form-group">
+       
+        <div class="profile-image-container">
+          <!-- Photo existante -->
+          <img 
+            *ngIf="profile.photoUrl && !imagePreview"
+            [src]="getProfileImageUrl()" 
+            [alt]="profile.firstName"
+            class="profile-image"
+            (click)="openFileSelector()">
+          
+          <!-- Prévisualisation nouvelle photo -->
+          <img 
+            *ngIf="imagePreview"
+            [src]="imagePreview" 
+            alt="Nouvelle photo"
+            class="profile-image preview">
+          
+          <!-- Placeholder si pas de photo -->
+          <div 
+            *ngIf="!profile.photoUrl && !imagePreview" 
+            class="avatar-placeholder"
+            (click)="openFileSelector()">
+            <span class="avatar-text">
+              {{ (profile.firstName ? profile.firstName.charAt(0) : 'U') | uppercase }}
+            </span>
+          </div>
+          
+          <div class="change-photo-text">Cliquez pour changer</div>
+        </div>
+
+        <input 
+          type="file" 
+          #photoInput
+          accept="image/jpeg,image/png,image/gif,image/webp" 
+          (change)="onFileSelected($event)"
+          style="display: none">
+
+        <!-- Actions photo -->
+        <div class="photo-actions" *ngIf="selectedFile">
+          <p class="confirmation-text">Nouvelle photo sélectionnée</p>
+          <div class="confirmation-actions">
+            <button (click)="updateProfilePhoto()" class="btn-confirm">
+              ✅ Confirmer
+            </button>
+            <button (click)="cancelPhotoSelection()" class="btn-cancel">
+              ❌ Annuler
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Informations utilisateur -->
+      <div class="form-group">
+        <label class="form-label">Informations personnelles</label>
+        <div class="profile-info-grid">
+          <div class="info-item">
+            <span class="info-label">Prénom:</span>
+            <span class="info-value">{{ profile.firstName || 'Non renseigné' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Nom:</span>
+            <span class="info-value">{{ profile.lastName || 'Non renseigné' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Identifiant:</span>
+            <span class="info-value">{{ profile.identifiant }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Email:</span>
+            <span class="info-value">{{ profile.email }}</span>
+          </div>
+          
+          <div class="info-item" *ngIf="profile.dateCreation">
+            <span class="info-label">Membre depuis:</span>
+            <span class="info-value">{{ profile.dateCreation | date:'dd/MM/yyyy' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Boutons d'action -->
+      <div class="form-group">
+        <label class="form-label">Actions du compte</label>
+        <div class="actions-container">
+          <button (click)="toggleEditMode()" class="action-btn edit">
+            <i class="fas fa-edit"></i>
+            {{ editMode ? 'Annuler' : 'Modifier mes infos' }}
+          </button>
+          
+          <button (click)="logout()" class="action-btn logout">
+            <i class="fas fa-sign-out-alt"></i>
+            Déconnexion
+          </button>
+        </div>
+      </div>
+
+      <!-- Section édition -->
+      <div *ngIf="editMode" class="edit-section">
+        <h3 class="edit-title">
+          <i class="fas fa-edit"></i>
+          Modifier mes informations
+        </h3>
+        <div class="edit-form">
+          <div class="form-group">
+            <label for="editFirstName" class="form-label">Prénom:</label>
+            <div class="input-container">
+              <input 
+                type="text" 
+                id="editFirstName"
+                [(ngModel)]="editFirstName"
+                class="form-input"
+                placeholder="Votre prénom"
+                required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="editLastName" class="form-label">Nom:</label>
+            <div class="input-container">
+              <input 
+                type="text" 
+                id="editLastName"
+                [(ngModel)]="editLastName"
+                class="form-input"
+                placeholder="Votre nom"
+                required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="editEmail" class="form-label">Email:</label>
+            <div class="input-container">
+              <input 
+                type="email" 
+                id="editEmail"
+                [(ngModel)]="editEmail"
+                class="form-input"
+                placeholder="votre@email.com"
+                required>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button (click)="saveProfile()" class="submit-button" [disabled]="isLoading">
+              <span class="button-text">Sauvegarder les modifications</span>
+              <i class="fas fa-save button-icon"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Ajouter cette section dans profile.html, par exemple dans les actions du profil -->
+
+<!-- Modal de changement de mot de passe -->
+<div class="modal-overlay" *ngIf="showPasswordModal" (click)="closePasswordModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <h3>Changer le mot de passe</h3>
+    
+    <div class="input-group">
+      <label>Mot de passe actuel</label>
+      <input 
+        type="password" 
+        [(ngModel)]="currentPassword" 
+        placeholder="Entrez votre mot de passe actuel"
+        autocomplete="current-password">
+    </div>
+
+    <div class="input-group">
+      <label>Nouveau mot de passe</label>
+      <input 
+        type="password" 
+        [(ngModel)]="newPassword" 
+        placeholder="Entrez le nouveau mot de passe"
+        autocomplete="new-password">
+    </div>
+
+    <div class="input-group">
+      <label>Confirmer le mot de passe</label>
+      <input 
+        type="password" 
+        [(ngModel)]="confirmPassword" 
+        placeholder="Confirmez le nouveau mot de passe"
+        autocomplete="new-password">
+    </div>
+
+    <div class="password-message" [class.error]="passwordMessage && passwordMessage.includes('Erreur')">
+      {{ passwordMessage }}
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" (click)="closePasswordModal()">Annuler</button>
+      <button 
+        class="btn-confirm" 
+        (click)="changePassword()"
+        [disabled]="isChangingPassword">
+        {{ isChangingPassword ? 'Chargement...' : 'Changer' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Dans la section des boutons d'action, ajouter : -->
+<div class="profile-actions">
+  <button (click)="toggleEditMode()" class="btn-edit">
+    {{ editMode ? 'Annuler' : 'Modifier le profil' }}
+  </button>
+  
+  <!-- 🔥 NOUVEAU : Bouton pour changer le mot de passe -->
+  <button (click)="openPasswordModal()" class="btn-password">
+    Changer le mot de passe
+  </button>
+
+  <!-- Alternative : Lien vers page dédiée -->
+  <!-- <button (click)="goToResetPassword()" class="btn-password">
+    Changer le mot de passe
+  </button> -->
+
+ 
+</div>
+
+<!-- Optionnel : Lien pour mot de passe oublié -->
+<div class="forgot-password-link">
+  <a href="javascript:void(0)" (click)="forgotPassword()">
+    Mot de passe oublié ?
+  </a>
+</div>
+
+    <div class="form-footer">
+      <p><i class="fas fa-shield-alt"></i> Vos informations sont sécurisées et confidentielles</p>
+    </div>
+  </div>
+</div>

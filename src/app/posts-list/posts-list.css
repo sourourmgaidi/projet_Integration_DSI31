@@ -1,12 +1,95 @@
-.container {
-  width: 90%;
-  margin: auto;
-}
-
-.post {
+.post-card {
   border: 1px solid #ddd;
   border-radius: 8px;
-  padding: 15px;
-  margin: 15px 0;
-  background: #f8f8f8;
+  padding: 16px;
+  margin: 16px 0;
+  background: white;
+}
+
+.post-actions {
+  display: flex;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.like-btn {
+  background: none;
+  border: 1px solid #ccc;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.like-btn.liked {
+  background: #ffebee;
+  border-color: #f44336;
+}
+
+.comments-section {
+  margin-top: 16px;
+  border-top: 1px solid #eee;
+  padding-top: 16px;
+}
+
+.comment {
+  border: 1px solid #f0f0f0;
+  border-radius: 4px;
+  padding: 12px;
+  margin: 8px 0;
+  background: #fafafa;
+}
+
+.comment-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.edit-comment textarea,
+.add-comment textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  resize: vertical;
+}
+
+.comment-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.add-comment {
+  margin-top: 16px;
+}
+
+button {
+  padding: 6px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  cursor: pointer;
+  background: white;
+}
+
+button:hover:not(:disabled) {
+  background: #f5f5f5;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.save-btn { background: #4caf50; color: white; }
+.cancel-btn { background: #f44336; color: white; }
+.edit-btn { background: #2196f3; color: white; }
+.delete-btn { background: #ff9800; color: white; }
+.add-btn { background: #4caf50; color: white; }
+.donate-btn { 
+  background: #ff5722; 
+  color: white; 
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: 4px;
 }

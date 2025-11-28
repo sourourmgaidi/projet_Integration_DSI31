@@ -15,12 +15,12 @@
           "options": {
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
-            "assets": [
-              {
-                "glob": "**/*",
-                "input": "public"
-              }
-            ],
+   "assets": [
+  "src/assets",
+  "src/favicon.ico"
+]
+
+,
             "styles": [
               "src/styles.css"
             ]
@@ -56,7 +56,9 @@
               "buildTarget": "Charity:build:production"
             },
             "development": {
-              "buildTarget": "Charity:build:development"
+              "buildTarget": "Charity:build:development",
+              "hmr": false,  
+              "liveReload": true  
             }
           },
           "defaultConfiguration": "development"

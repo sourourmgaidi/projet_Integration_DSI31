@@ -1,0 +1,19 @@
+<div class="profile-container">
+  <h2>Modifier le profil</h2>
+
+  <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+    <label for="identifiant">Identifiant</label>
+    <input id="identifiant" formControlName="identifiant" />
+
+    <label for="email">Email</label>
+    <input id="email" formControlName="email" type="email" />
+
+    <label for="photoUrl">Photo URL</label>
+    <input id="photoUrl" formControlName="photoUrl" />
+
+    <button type="submit" [disabled]="profileForm.invalid">Enregistrer</button>
+  </form>
+
+  <div class="success" *ngIf="successMessage()">{{ successMessage() }}</div>
+  <div class="error" *ngIf="errorMessage()">{{ errorMessage() }}</div>
+</div>

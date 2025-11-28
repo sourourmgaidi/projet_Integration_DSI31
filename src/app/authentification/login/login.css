@@ -1,0 +1,518 @@
+/* Design Professionnel avec Image */
+.professional-auth-container {
+  min-height: 100vh;
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  background: #ffffff;
+}
+
+.auth-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+}
+
+/* Section Image - Même hauteur que formulaire */
+.auth-image-section {
+  position: relative;
+  overflow: hidden;
+  background: #f8fafc;
+}
+
+.image-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.side-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+/* Contenu superposé sur l'image */
+.image-content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: white;
+  width: 80%;
+  max-width: 400px;
+  z-index: 2;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.logo-large {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 30px;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.logo-large i {
+  font-size: 2.5rem;
+}
+
+.image-content h2 {
+  font-size: 2.25rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+  line-height: 1.2;
+}
+
+.image-content p {
+  font-size: 1.125rem;
+  opacity: 0.95;
+  line-height: 1.6;
+  margin: 0;
+  font-weight: 500;
+}
+
+/* Section Formulaire */
+.auth-form-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  position: relative;
+}
+
+.form-card {
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 
+    0 4px 20px rgba(0, 0, 0, 0.08),
+    0 8px 32px rgba(0, 0, 0, 0.04);
+  border: 1px solid #e1e5e9;
+  overflow: visible;
+  width: 100%;
+  max-width: 440px;
+  animation: cardEntrance 0.6s ease-out;
+  position: relative;
+}
+
+/* Bouton de retour positionné parfaitement */
+.back-home-btn {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  color: white;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 
+    0 4px 16px rgba(102, 126, 234, 0.3),
+    0 0 0 2px rgba(255, 255, 255, 0.9);
+  z-index: 10;
+  font-weight: 600;
+}
+
+.back-home-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 
+    0 6px 20px rgba(102, 126, 234, 0.4),
+    0 0 0 2px rgba(255, 255, 255, 0.9);
+  background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+}
+
+.back-home-btn:active {
+  transform: translateY(0);
+}
+
+/* Header du formulaire */
+.form-header {
+  padding: 48px 40px 32px;
+  text-align: center;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+}
+
+.header-icon {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 24px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 1.75rem;
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.25);
+}
+
+.form-header h2 {
+  color: #1e293b;
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+  letter-spacing: -0.025em;
+}
+
+.header-subtitle {
+  color: #64748b;
+  font-size: 1rem;
+  line-height: 1.5;
+  margin: 0;
+  font-weight: 400;
+}
+
+/* Formulaire */
+.professional-form {
+  padding: 40px 40px 32px;
+}
+
+.form-group {
+  margin-bottom: 28px;
+}
+
+.form-label {
+  display: block;
+  color: #374151;
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+  letter-spacing: -0.01em;
+}
+
+.input-container {
+  position: relative;
+  width: 100%;
+}
+
+.input-icon {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  font-size: 1rem;
+  z-index: 2;
+  transition: color 0.2s ease;
+}
+
+.form-input {
+  width: 100%;
+  height: 56px;
+  padding: 16px 18px 16px 52px;
+  font-size: 0.9375rem;
+  border: 2px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  color: #1f2937;
+  line-height: 1.5;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-sizing: border-box;
+}
+
+.form-input::placeholder {
+  color: #94a3b8;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  opacity: 1;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: #667eea;
+  background-color: #fafbff;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  transform: translateY(-1px);
+}
+
+.form-input:focus + .input-icon {
+  color: #667eea;
+}
+
+/* Bouton de soumission */
+.submit-button {
+  width: 100%;
+  padding: 18px 32px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+  letter-spacing: -0.01em;
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+  height: 56px;
+  box-sizing: border-box;
+}
+
+.submit-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 
+    0 8px 25px rgba(102, 126, 234, 0.4),
+    0 4px 12px rgba(118, 75, 162, 0.3);
+}
+
+.submit-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.button-icon {
+  font-size: 0.9rem;
+  transition: transform 0.3s ease;
+}
+
+.submit-button:hover:not(:disabled) .button-icon {
+  transform: translateX(3px);
+}
+
+/* Footer du formulaire */
+.form-footer {
+  padding: 28px 40px;
+  background: #f8fafc;
+  text-align: center;
+  border-top: 1px solid #f1f5f9;
+  border-radius: 0 0 16px 16px;
+}
+
+.form-footer p {
+  color: #64748b;
+  font-size: 0.875rem;
+  margin: 0 0 16px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.form-footer p:last-child {
+  margin-bottom: 0;
+}
+
+.error-msg {
+  color: #ef4444;
+  background: #fef2f2;
+  padding: 14px 18px;
+  border-radius: 10px;
+  border: 1px solid #fecaca;
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.auth-link {
+  color: #667eea;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.auth-link:hover {
+  color: #5a67d8;
+}
+
+.form-footer i {
+  color: #667eea;
+  font-size: 0.875rem;
+}
+
+/* Validation Angular */
+.form-input.ng-invalid.ng-touched {
+  border-color: #f87171;
+  background-color: #fef2f2;
+}
+
+.form-input.ng-valid.ng-touched {
+  border-color: #34d399;
+}
+
+.form-input.ng-invalid.ng-touched:focus {
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.1);
+}
+
+.form-input.ng-valid.ng-touched:focus {
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.1);
+}
+
+/* Animation */
+@keyframes cardEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .auth-layout {
+    grid-template-columns: 1fr 1fr;
+  }
+  
+  .image-content h2 {
+    font-size: 2rem;
+  }
+  
+  .image-content p {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .auth-layout {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+  
+  .auth-image-section {
+    height: 300px;
+  }
+  
+  .auth-form-section {
+    padding: 40px 20px;
+    min-height: calc(100vh - 300px);
+  }
+  
+  .form-card {
+    max-width: 100%;
+    margin: 0 auto;
+  }
+  
+  .form-header {
+    padding: 40px 32px 24px;
+  }
+  
+  .professional-form {
+    padding: 32px 32px 24px;
+  }
+  
+  .back-home-btn {
+    top: 20px;
+    left: 20px;
+    width: 44px;
+    height: 44px;
+  }
+  
+  .header-icon {
+    width: 64px;
+    height: 64px;
+    font-size: 1.5rem;
+  }
+  
+  .form-input {
+    padding: 14px 16px 14px 48px;
+    height: 52px;
+  }
+  
+  .input-icon {
+    left: 16px;
+  }
+  
+  .submit-button {
+    height: 52px;
+    padding: 16px 28px;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-form-section {
+    padding: 32px 16px;
+  }
+  
+  .form-header {
+    padding: 32px 24px 20px;
+  }
+  
+  .professional-form {
+    padding: 24px 24px 20px;
+  }
+  
+  .form-footer {
+    padding: 24px 24px;
+  }
+  
+  .form-header h2 {
+    font-size: 1.5rem;
+  }
+  
+  .form-input {
+    padding: 12px 14px 12px 44px;
+    height: 48px;
+  }
+  
+  .input-icon {
+    left: 14px;
+    font-size: 0.9rem;
+  }
+  
+  .submit-button {
+    padding: 14px 24px;
+    font-size: 0.9375rem;
+    height: 48px;
+  }
+  
+  .back-home-btn {
+    top: 16px;
+    left: 16px;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+  }
+  
+  .back-home-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+  
+  .form-footer p {
+    flex-direction: column;
+    gap: 6px;
+  }
+  
+  .image-content {
+    width: 90%;
+  }
+  
+  .logo-large {
+    font-size: 1.75rem;
+    margin-bottom: 20px;
+  }
+  
+  .logo-large i {
+    font-size: 2rem;
+  }
+  
+  .image-content h2 {
+    font-size: 1.75rem;
+  }
+  
+  .image-content p {
+    font-size: 0.9375rem;
+  }
+}
