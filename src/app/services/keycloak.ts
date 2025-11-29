@@ -46,31 +46,48 @@ export class KeycloakService {
     );
   }
 
-  private syncUserWithBackend(token: string): void {
-    try {
-      const payload = this.decodeToken(token);
-      const userData = {
-        username: payload.preferred_username,
-        email: payload.email,
-        firstName: payload.given_name,
-        lastName: payload.family_name,
-        sub: payload.sub // ID Keycloak
-      };
+ /**
+ * 🔹 Synchroniser l'utilisateur avec le backend (AVEC RÔLES)
+ */
+private syncUserWithBackend(token: string): void {
+  try {
+    const payload = this.decodeToken(token);
+    
+    // 🔥 RÉCUPÉRER LES RÔLES DEPUIS LE TOKEN
+    const roles = payload.realm_access?.roles || [];
+    console.log('🔍 Rôles détectés dans le token:', roles);
 
-      console.log('Synchronisation utilisateur avec données:', userData);
+    const userData = {
+      username: payload.preferred_username,
+      email: payload.email,
+      firstName: payload.given_name,
+      lastName: payload.family_name,
+      sub: payload.sub, // ID Keycloak
+      roles: roles.join(','), // 🔥 ENVOYER LES RÔLES AU BACKEND
+      photoUrl: payload.photoUrl || ''
+    };
 
-      // Synchroniser avec le backend
-      this.http.post('http://localhost:8081/api/users/sync', userData).subscribe({
-        next: (user: any) => {
-          console.log('Utilisateur synchronisé avec le backend:', user);
-          localStorage.setItem('userId', user.id);
-        },
-        error: (err) => console.error('Erreur synchronisation:', err)
-      });
-    } catch (error) {
-      console.error('Erreur parsing token:', error);
-    }
+    console.log('Synchronisation utilisateur avec données:', userData);
+
+    // Synchroniser avec le backend
+    this.http.post('http://localhost:8081/api/users/sync', userData).subscribe({
+      next: (user: any) => {
+        console.log('✅ Utilisateur synchronisé avec le backend:', user);
+        console.log('🎯 Rôle final dans MongoDB:', user.role);
+        localStorage.setItem('userId', user.id);
+        
+        // 🔥 VÉRIFICATION FINALE
+        this.debugAuth();
+      },
+      error: (err) => {
+        console.error('❌ Erreur synchronisation:', err);
+        // Même en cas d'erreur, on continue (l'utilisateur est quand même connecté)
+      }
+    });
+  } catch (error) {
+    console.error('❌ Erreur parsing token:', error);
   }
+}
 
   /**
    * 🔹 Décoder le token JWT
@@ -173,6 +190,29 @@ export class KeycloakService {
       return '';
     }
   }
+  // Ajoutez cette méthode pour debugger l'authentification
+debugAuth(): void {
+  console.log('=== DEBUG AUTHENTIFICATION ===');
+  console.log('1. Token présent:', !!this.getToken());
+  console.log('2. Token valide:', this.isTokenValid());
+  console.log('3. Utilisateur connecté:', this.isLoggedIn());
+  console.log('4. Rôles:', this.getRoles());
+  console.log('5. Username:', this.getUsername());
+  
+  if (this.getToken()) {
+    try {
+      const payload = this.decodeToken(this.getToken()!);
+      console.log('6. Payload token:', {
+        exp: new Date(payload.exp * 1000),
+        iat: new Date(payload.iat * 1000),
+        roles: payload.realm_access?.roles
+      });
+    } catch (error) {
+      console.error('Erreur décodage payload:', error);
+    }
+  }
+  console.log('=== FIN DEBUG ===');
+}
 
   /**
    * 🔹 Parse le JWT pour récupérer le nom - AJOUTÉ
@@ -318,10 +358,32 @@ changePassword(currentPassword: string, newPassword: string): Observable<any> {
   );
 }
 
+
   /**
    * 🔹 Déclencher l'email de réinitialisation de mot de passe - VERSION SIMPLIFIÉE
    */
  // Dans keycloak.service.ts - CORRECTION de forgotPassword
+
+ /**
+ * 🔹 MÉTHODE TEMPORAIRE : Forcer la mise à jour du rôle (pour debug)
+ */
+forceUpdateUserRole(role: string): Observable<any> {
+  const userId = this.getUserId();
+  if (!userId) {
+    return throwError(() => new Error('Utilisateur non connecté'));
+  }
+  
+  console.log(`🔄 Forçage du rôle vers: ${role} pour l'utilisateur: ${userId}`);
+  
+  return this.http.put(
+    `http://localhost:8081/api/users/${userId}/force-role?role=${role}`,
+    {}
+  ).pipe(
+    tap((user: any) => {
+      console.log('✅ Rôle forcé avec succès:', user);
+    })
+  );
+}
 forgotPassword(email: string): Observable<any> {
   return this.http.post(
     'http://localhost:8081/api/users/forgot-password',

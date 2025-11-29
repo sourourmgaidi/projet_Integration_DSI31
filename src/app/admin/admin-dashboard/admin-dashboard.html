@@ -1,0 +1,140 @@
+<div class="admin-container">
+  <!-- En-tête -->
+  <div class="admin-header">
+    <h1><i class="fas fa-shield-alt"></i> Tableau de Bord Administrateur</h1>
+    <div class="header-actions">
+      <button (click)="chargerDemandes()" class="btn-reload">
+        <i class="fas fa-sync-alt"></i> Actualiser
+      </button>
+    </div>
+  </div>
+
+  <!-- Statistiques -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-number">{{ stats.total }}</div>
+      <div class="stat-label">Total Demandes</div>
+    </div>
+    <div class="stat-card stat-en-attente">
+      <div class="stat-number">{{ stats.enAttente }}</div>
+      <div class="stat-label">En Attente</div>
+    </div>
+    <div class="stat-card stat-acceptee">
+      <div class="stat-number">{{ stats.acceptees }}</div>
+      <div class="stat-label">Acceptées</div>
+    </div>
+    <div class="stat-card stat-refusee">
+      <div class="stat-number">{{ stats.refusees }}</div>
+      <div class="stat-label">Refusées</div>
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <div class="filters-container">
+    <div class="filter-group">
+      <label>Statut :</label>
+      <select [(ngModel)]="filtreStatut" (change)="filtrerDemandes()">
+        <option value="TOUS">Toutes</option>
+        <option value="EN_ATTENTE">En attente</option>
+        <option value="ACCEPTEE">Acceptées</option>
+        <option value="REFUSEE">Refusées</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Recherche :</label>
+      <input type="text" 
+             [(ngModel)]="termeRecherche" 
+             (input)="filtrerDemandes()"
+             placeholder="Rechercher par contenu, type ou utilisateur...">
+    </div>
+  </div>
+
+  <!-- État de chargement -->
+  <div *ngIf="chargementEnCours" class="loading-state">
+    <div class="spinner"></div>
+    <p>Chargement des demandes...</p>
+  </div>
+
+  <!-- Erreur -->
+  <div *ngIf="!chargementEnCours && erreurChargement" class="error-state">
+    <i class="fas fa-exclamation-triangle"></i>
+    <h3>Erreur de chargement</h3>
+    <p>{{ erreurChargement }}</p>
+    <button (click)="chargerDemandes()" class="btn-retry">
+      <i class="fas fa-redo"></i> Réessayer
+    </button>
+  </div>
+
+  <!-- Liste des demandes -->
+  <div *ngIf="!chargementEnCours && !erreurChargement" class="demandes-container">
+    
+    <div *ngIf="demandesFiltrees.length === 0" class="empty-state">
+      <i class="fas fa-inbox"></i>
+      <h3>Aucune demande</h3>
+      <p *ngIf="filtreStatut !== 'TOUS' || termeRecherche">
+        Aucune demande ne correspond aux critères de recherche.
+      </p>
+      <p *ngIf="filtreStatut === 'TOUS' && !termeRecherche">
+        Aucune demande n'a été soumise pour le moment.
+      </p>
+    </div>
+
+    <div *ngIf="demandesFiltrees.length > 0" class="demandes-grid">
+      <div *ngFor="let demande of demandesFiltrees" class="demande-card">
+        
+        <!-- En-tête -->
+        <div class="demande-header">
+          <div class="demande-info">
+            <h3>{{ demande.typeDemande }}</h3>
+            <span class="demande-date">{{ formaterDate(demande.dateCreation!) }}</span>
+            <span class="user-info" *ngIf="demande.user">
+              Par : {{ demande.user.firstName }} {{ demande.user.lastName }}
+            </span>
+          </div>
+          <div class="demande-statut">
+            <span [class]="'statut-badge ' + getStatutClass(demande.etat!)">
+              {{ getStatutText(demande.etat!) }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Contenu -->
+        <div class="demande-body">
+          <p class="demande-contenu">{{ demande.contenu }}</p>
+
+          <!-- AFFICHAGE DES IMAGES -->
+          <div *ngIf="demande.imageUrls && demande.imageUrls.length > 0" class="images-section">
+            <div class="images-title">
+              <i class="fas fa-images"></i>
+              <span>Images ({{ demande.imageUrls.length }})</span>
+            </div>
+            <div class="images-grid">
+              <img *ngFor="let imageUrl of demande.imageUrls; let i = index" 
+                   [src]="getImageUrl(imageUrl)" 
+                   [alt]="'Image ' + (i + 1) + ' de la demande'"
+                   class="demande-image"
+                   (error)="onImageError($event, imageUrl)">
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions admin -->
+        <div class="demande-actions" *ngIf="demande.etat === 'EN_ATTENTE'">
+          <button (click)="traiterDemande(demande.id!, 'accepter')" class="btn-accept">
+            <i class="fas fa-check"></i> Accepter
+          </button>
+          <button (click)="traiterDemande(demande.id!, 'refuser')" class="btn-refuse">
+            <i class="fas fa-times"></i> Refuser
+          </button>
+        </div>
+
+        <div class="demande-actions" *ngIf="demande.etat !== 'EN_ATTENTE'">
+          <span class="action-message">
+            Demande déjà traitée
+          </span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

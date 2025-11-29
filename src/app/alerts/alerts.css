@@ -95,3 +95,26 @@
   background-color: #dc3545;
   color: white;
 }
+/* TEMPORAIRE - Styles de debug */
+.notifications-grid {
+  border: 2px solid red;
+  padding: 10px;
+}
+
+.notification-card {
+  border: 1px solid blue;
+  margin: 10px;
+  padding: 15px;
+  background: white;
+}
+
+/* Assurez-vous que les éléments sont visibles */
+.notifications-container {
+  min-height: 400px;
+}
+
+.notification-card {
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: block !important;
+}

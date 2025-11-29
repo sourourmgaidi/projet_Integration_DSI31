@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { KeycloakService } from './keycloak'; // Import ajouté
+import { Observable, throwError } from 'rxjs';
+import { catchError, tap } from 'rxjs/operators';
+import { KeycloakService } from './keycloak';
 
 export interface Demande {
   id?: string;
@@ -35,17 +36,24 @@ export class DemandeService {
 
   constructor(
     private http: HttpClient,
-    private keycloakService: KeycloakService // Injection ajoutée
+    private keycloakService: KeycloakService
   ) {}
 
   // -------------------------------
   // 🔐 RÉCUPÉRATION DU TOKEN JWT DEPUIS KEYCLOAK
   // -------------------------------
   private getAuthHeaders(): HttpHeaders {
-    // CORRECTION : Utiliser KeycloakService au lieu de localStorage
     const token = this.keycloakService.getToken();
+    
     if (!token) {
-      console.error('Aucun token disponible dans DemandeService');
+      console.error('❌ Aucun token disponible dans DemandeService');
+      return new HttpHeaders();
+    }
+    
+    // Vérifier la validité du token
+    if (!this.keycloakService.isTokenValid()) {
+      console.error('❌ Token expiré ou invalide');
+      this.keycloakService.logout();
       return new HttpHeaders();
     }
     
@@ -55,23 +63,101 @@ export class DemandeService {
     });
   }
 
-  // Headers spécifiques pour FormData (sans Content-Type)
+  // Headers spécifiques pour FormData
   private getAuthHeadersFormData(): HttpHeaders {
-    // CORRECTION : Utiliser KeycloakService
     const token = this.keycloakService.getToken();
+    
     if (!token) {
-      console.error('Aucun token disponible pour FormData');
+      console.error('❌ Aucun token disponible pour FormData');
+      return new HttpHeaders();
+    }
+    
+    if (!this.keycloakService.isTokenValid()) {
+      console.error('❌ Token expiré ou invalide');
+      this.keycloakService.logout();
       return new HttpHeaders();
     }
     
     return new HttpHeaders({
       'Authorization': `Bearer ${token}`
-      // Ne pas mettre Content-Type pour FormData (géré automatiquement par le navigateur)
     });
   }
 
   // -------------------------------
-  // ➕ AJOUTER UNE DEMANDE AVEC FICHIERS - CORRIGÉ
+  // 🚨 GESTION DES ERREURS
+  // -------------------------------
+  private handleError(error: any): Observable<never> {
+    console.error('❌ Erreur API DemandeService:', {
+      status: error.status,
+      statusText: error.statusText,
+      url: error.url,
+      message: error.message,
+      error: error.error
+    });
+    
+    let errorMessage = 'Erreur de connexion au serveur';
+    
+    if (error.status === 0) {
+      errorMessage = 'Impossible de se connecter au serveur. Vérifiez que le backend est démarré.';
+    } else if (error.status === 401) {
+      errorMessage = 'Session expirée. Veuillez vous reconnecter.';
+      this.keycloakService.logout();
+    } else if (error.status === 403) {
+      errorMessage = 'Accès refusé. Vous n\'avez pas les permissions nécessaires.';
+    } else if (error.error?.message) {
+      errorMessage = error.error.message;
+    } else if (error.message) {
+      errorMessage = error.message;
+    }
+    
+    return throwError(() => new Error(errorMessage));
+  }
+
+  // -------------------------------
+  // 📋 RÉCUPÉRER MES DEMANDES - CORRIGÉ
+  // -------------------------------
+  getMesDemandes(): Observable<Demande[]> {
+    console.log('🔄 getMesDemandes() appelé');
+    
+    if (!this.keycloakService.isLoggedIn()) {
+      console.error('❌ Utilisateur non connecté');
+      return throwError(() => new Error('Utilisateur non connecté'));
+    }
+
+    const headers = this.getAuthHeaders();
+    
+    if (!headers.has('Authorization')) {
+      console.error('❌ Headers d\'autorisation manquants');
+      return throwError(() => new Error('Erreur d\'authentification'));
+    }
+
+    console.log('📡 Envoi requête GET vers:', `${this.apiUrl}/needy/mes-demandes`);
+
+    return this.http.get<Demande[]>(
+      `${this.apiUrl}/needy/mes-demandes`,
+      { 
+        headers: headers,
+        withCredentials: true // Important pour les cookies de session
+      }
+    ).pipe(
+      tap({
+        next: (demandes) => {
+          console.log('✅ Données reçues avec succès:', demandes);
+          console.log('📊 Nombre de demandes:', demandes?.length || 0);
+        },
+        error: (error) => {
+          console.error('❌ Erreur dans la requête getMesDemandes:', error);
+        },
+        complete: () => {
+          console.log('🏁 Requête getMesDemandes complétée');
+        }
+      }),
+      catchError(this.handleError.bind(this))
+    );
+  }
+
+  // -------------------------------
+  // ➕ AJOUTER UNE DEMANDE AVEC FICHIERS
   // -------------------------------
   ajouterDemande(
     demande: { contenu: string; typeDemande: string },
@@ -79,9 +165,8 @@ export class DemandeService {
     videos: File[]
   ): Observable<Demande> {
 
-    // Vérifier que l'utilisateur est authentifié
     if (!this.keycloakService.isLoggedIn()) {
-      throw new Error('Utilisateur non authentifié');
+      return throwError(() => new Error('Utilisateur non authentifié'));
     }
 
     const formData = new FormData();
@@ -93,37 +178,115 @@ export class DemandeService {
     images?.forEach(img => formData.append('images', img));
     videos?.forEach(vid => formData.append('videos', vid));
 
-    console.log('Envoi de la demande avec token disponible');
+    console.log('📤 Envoi nouvelle demande avec fichiers');
 
-    // CORRECTION : Utiliser les headers FormData
     return this.http.post<Demande>(
       `${this.apiUrl}/ajouter`,
       formData,
       { 
-        headers: this.getAuthHeadersFormData() // 🔥 Headers spécifiques FormData
+        headers: this.getAuthHeadersFormData()
       }
+    ).pipe(
+      catchError(this.handleError.bind(this))
     );
   }
 
   // -------------------------------
-  // 📌 AUTRES MÉTHODES - CORRIGÉES
+  // 📝 MODIFIER UNE DEMANDE AVEC FICHIERS
+  // -------------------------------
+  modifierDemande(
+    id: string,
+    demande: { contenu: string; typeDemande: string },
+    images: File[],
+    videos: File[]
+  ): Observable<Demande> {
+
+    if (!this.keycloakService.isLoggedIn()) {
+      return throwError(() => new Error('Utilisateur non authentifié'));
+    }
+
+    const formData = new FormData();
+    formData.append(
+      'demande',
+      new Blob([JSON.stringify(demande)], { type: 'application/json' })
+    );
+
+    images?.forEach(img => formData.append('images', img));
+    videos?.forEach(vid => formData.append('videos', vid));
+
+    return this.http.put<Demande>(
+      `${this.apiUrl}/needy/${id}/avec-fichiers`,
+      formData,
+      { 
+        headers: this.getAuthHeadersFormData()
+      }
+    ).pipe(
+      catchError(this.handleError.bind(this))
+    );
+  }
+
+  // -------------------------------
+  // 📝 MODIFIER UNE DEMANDE SIMPLE
+  // -------------------------------
+  modifierDemandeSimple(id: string, demande: { contenu: string; typeDemande: string }): Observable<Demande> {
+    return this.http.put<Demande>(
+      `${this.apiUrl}/needy/${id}`,
+      demande,
+      { headers: this.getAuthHeaders() }
+    ).pipe(
+      catchError(this.handleError.bind(this))
+    );
+  }
+
+  // -------------------------------
+  // 🗑️ SUPPRIMER UNE DEMANDE
+  // -------------------------------
+  supprimerMaDemande(id: string): Observable<any> {
+    return this.http.delete(
+      `${this.apiUrl}/needy/${id}`,
+      { headers: this.getAuthHeaders() }
+    ).pipe(
+      catchError(this.handleError.bind(this))
+    );
+  }
+
+  // -------------------------------
+  // 📋 RÉCUPÉRER UNE DEMANDE PAR ID
+  // -------------------------------
+  getDemandeById(id: string): Observable<Demande> {
+    return this.http.get<Demande>(
+      `${this.apiUrl}/${id}`,
+      { headers: this.getAuthHeaders() }
+    ).pipe(
+      catchError(this.handleError.bind(this))
+    );
+  }
+
+  // -------------------------------
+  // 📌 AUTRES MÉTHODES EXISTANTES
   // -------------------------------
   getAllDemandes(): Observable<Demande[]> {
     return this.http.get<Demande[]>(`${this.apiUrl}/liste`, {
       headers: this.getAuthHeaders()
-    });
+    }).pipe(
+      catchError(this.handleError.bind(this))
+    );
   }
 
   getDemandesByEtat(etat: 'EN_ATTENTE' | 'ACCEPTEE' | 'REFUSEE'): Observable<Demande[]> {
     return this.http.get<Demande[]>(`${this.apiUrl}/etat/${etat}`, {
       headers: this.getAuthHeaders()
-    });
+    }).pipe(
+      catchError(this.handleError.bind(this))
+    );
   }
 
   ajouterDemandeJson(demande: { contenu: string; typeDemande: string; userId: string }): Observable<Demande> {
     return this.http.post<Demande>(`${this.apiUrl}/ajouter-json`, demande, {
       headers: this.getAuthHeaders()
-    });
+    }).pipe(
+      catchError(this.handleError.bind(this))
+    );
   }
 
   traiterDemande(id: string, action: 'accepter' | 'refuser'): Observable<any> {
@@ -131,18 +294,24 @@ export class DemandeService {
       `${this.apiUrl}/${id}/statut?action=${action}`,
       {},
       { headers: this.getAuthHeaders() }
+    ).pipe(
+      catchError(this.handleError.bind(this))
     );
   }
 
   supprimerDemande(id: string): Observable<any> {
     return this.http.delete(`${this.apiUrl}/${id}`, {
       headers: this.getAuthHeaders()
-    });
+    }).pipe(
+      catchError(this.handleError.bind(this))
+    );
   }
-
+  
   updateDemande(id: string, demande: Partial<Demande>): Observable<Demande> {
     return this.http.put<Demande>(`${this.apiUrl}/${id}`, demande, {
       headers: this.getAuthHeaders()
-    });
+    }).pipe(
+      catchError(this.handleError.bind(this))
+    );
   }
 }

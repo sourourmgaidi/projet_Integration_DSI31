@@ -1,0 +1,253 @@
+<!-- DEBUG TEMPORAIRE - À SUPPRIMER APRÈS -->
+<div class="page-container">
+  <!-- En-tête de page -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-title">
+        <h1><i class="fas fa-list-check"></i> Mes Demandes</h1>
+        <p>Gérez et suivez l'état de toutes vos demandes</p>
+      </div>
+      <button type="button" (click)="allerVersNouvelleDemande()" class="btn-nouvelle-demande">
+        <i class="fas fa-plus"></i> Nouvelle Demande
+      </button>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="stats-container">
+      <div class="stat-item">
+        <div class="stat-number">{{ mesDemandes.length }}</div>
+        <div class="stat-label">Total</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number stat-en-attente">{{ demandesEnAttente }}</div>
+        <div class="stat-label">En attente</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number stat-acceptee">{{ demandesAcceptees }}</div>
+        <div class="stat-label">Acceptées</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number stat-refusee">{{ demandesRefusees }}</div>
+        <div class="stat-label">Refusées</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenu principal -->
+  <div class="main-content">
+    <!-- État de chargement -->
+    <div *ngIf="chargementEnCours" class="loading-state">
+      <div class="spinner"></div>
+      <p>Chargement de vos demandes...</p>
+    </div>
+
+    <!-- Erreur de chargement -->
+    <div *ngIf="!chargementEnCours && erreurChargement" class="error-state">
+      <i class="fas fa-exclamation-triangle"></i>
+      <h3>Erreur de chargement</h3>
+      <p>{{ erreurChargement }}</p>
+      <button type="button" (click)="chargerMesDemandes()" class="btn-retry">
+        <i class="fas fa-redo"></i> Réessayer
+      </button>
+    </div>
+
+    <!-- Liste des demandes -->
+    <div *ngIf="!chargementEnCours && !erreurChargement" class="demandes-container">
+      
+      <!-- Message si aucune demande -->
+      <div *ngIf="mesDemandes.length === 0" class="empty-state">
+        <i class="fas fa-inbox"></i>
+        <h3>Aucune demande</h3>
+        <p>Vous n'avez pas encore créé de demande.</p>
+        <button type="button" (click)="allerVersNouvelleDemande()" class="btn-nouvelle-demande-empty">
+          <i class="fas fa-plus"></i> Créer votre première demande
+        </button>
+      </div>
+
+      <!-- Liste des demandes -->
+      <div *ngIf="mesDemandes.length > 0" class="demandes-grid">
+        <div *ngFor="let demande of mesDemandes" 
+             class="demande-card"
+             [class.demande-traitee]="!modificationAutorisee(demande)">
+          
+          <!-- En-tête de la carte -->
+          <div class="demande-header">
+            <div class="demande-type">
+              <h3>{{ demande.typeDemande }}</h3>
+              <span class="demande-date">{{ formaterDate(demande.dateCreation!) }}</span>
+            </div>
+            <div class="demande-statut">
+              <span [class]="'statut-badge ' + getStatutClass(demande.etat!)">
+                <i [class]="'fas ' + getStatutIcon(demande.etat!)"></i>
+                {{ getStatutText(demande.etat!) }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Contenu de la demande -->
+          <div class="demande-body">
+            <p class="demande-contenu">{{ demande.contenu }}</p>
+
+            <!-- Fichiers existants -->
+            <div *ngIf="demande.imageUrls && demande.imageUrls.length > 0" class="fichiers-existants">
+              <div class="fichiers-title">
+                <i class="fas fa-images"></i>
+                <span>Images ({{ demande.imageUrls.length }})</span>
+              </div>
+              <div class="fichiers-grid">
+                <div *ngFor="let imageUrl of demande.imageUrls" class="fichier-existant">
+                  <img [src]="imageUrl" [alt]="'Image demande'" class="fichier-image">
+                </div>
+              </div>
+            </div>
+
+            <div *ngIf="demande.videoUrls && demande.videoUrls.length > 0" class="fichiers-existants">
+              <div class="fichiers-title">
+                <i class="fas fa-video"></i>
+                <span>Vidéos ({{ demande.videoUrls.length }})</span>
+              </div>
+              <div class="fichiers-list">
+                <div *ngFor="let videoUrl of demande.videoUrls" class="fichier-existant video">
+                  <i class="fas fa-video"></i>
+                  <span class="fichier-nom">{{ videoUrl.split('/').pop() }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="demande-actions">
+            <div class="actions-left">
+              <span class="demande-id">ID: {{ demande.id?.substring(0, 8) }}...</span>
+            </div>
+            <div class="actions-right">
+              <!-- Actions pour demandes en attente -->
+              <div *ngIf="modificationAutorisee(demande)" class="actions-modifiables">
+                <button type="button" (click)="demarrerModification(demande)" class="btn-action btn-modifier">
+                  <i class="fas fa-edit"></i> Modifier
+                </button>
+                <button type="button" (click)="supprimerDemande(demande)" class="btn-action btn-supprimer">
+                  <i class="fas fa-trash"></i> Supprimer
+                </button>
+              </div>
+
+              <!-- Message pour demandes traitées -->
+              <div *ngIf="!modificationAutorisee(demande)" class="actions-lecture-seule">
+                <span class="message-lecture">
+                  <i class="fas fa-info-circle"></i> Consultation seule
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de modification -->
+  <div *ngIf="modificationEnCours && demandeEnModification" class="modal-overlay">
+    <!-- ... le reste de votre modal ... -->
+  </div>
+  <!-- Modal de modification -->
+<div *ngIf="modificationEnCours && demandeEnModification" class="modal-overlay">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2><i class="fas fa-edit"></i> Modifier la demande</h2>
+      <button (click)="annulerModification()" class="btn-close">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="modal-body">
+      <!-- Indication du statut -->
+      <div class="statut-info">
+        <span [class]="'statut-badge ' + getStatutClass(demandeEnModification.etat!)">
+          {{ getStatutText(demandeEnModification.etat!) }}
+        </span>
+        <span class="statut-description">Modification autorisée uniquement pour les demandes en attente</span>
+      </div>
+
+      <!-- Formulaire de modification -->
+      <div class="form-group">
+        <label class="form-label">Description *</label>
+        <textarea
+          [(ngModel)]="demandeModifiee.contenu"
+          class="form-input"
+          rows="4"
+          placeholder="Décrivez votre demande en détail"
+          required>
+        </textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Type de demande *</label>
+        <select
+          [(ngModel)]="demandeModifiee.typeDemande"
+          class="form-select"
+          required>
+          <option value="">-- Sélectionner --</option>
+          <option value="NOURRITURE">Nourriture</option>
+          <option value="LOGEMENT">Logement</option>
+          <option value="ARGENT">Argent</option>
+          <option value="VETEMENT">Vêtement</option>
+          <option value="EDUCATION">Éducation</option>
+          <option value="SANTE">Santé</option>
+        </select>
+      </div>
+
+      <!-- Ajout de nouvelles images -->
+      <div class="form-group">
+        <label class="form-label">Nouvelles images (optionnel)</label>
+        <input
+          type="file"
+          (change)="onNouvellesImagesSelected($event)"
+          multiple
+          accept="image/*"
+          class="file-input"/>
+        <div class="preview-images" *ngIf="imagePreviews.length > 0">
+          <div *ngFor="let preview of imagePreviews; let i = index" class="preview-item">
+            <img [src]="preview" class="preview-image">
+            <button (click)="supprimerNouvelleImage(i)" class="delete-btn">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ajout de nouvelles vidéos -->
+      <div class="form-group">
+        <label class="form-label">Nouvelles vidéos (optionnel)</label>
+        <input
+          type="file"
+          (change)="onNouvellesVideosSelected($event)"
+          multiple
+          accept="video/*"
+          class="file-input"/>
+        <div class="preview-list" *ngIf="nouvellesVideos.length > 0">
+          <div *ngFor="let video of nouvellesVideos; let i = index" class="preview-item video-preview">
+            <i class="fas fa-video"></i>
+            <span class="video-name">{{ video.name }}</span>
+            <span class="video-size">({{ (video.size / (1024 * 1024)).toFixed(2) }} MB)</span>
+            <button (click)="supprimerNouvelleVideo(i)" class="delete-btn">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="modal-footer">
+      <button (click)="annulerModification()" class="btn-secondary">
+        <i class="fas fa-times"></i> Annuler
+      </button>
+      <button
+        (click)="sauvegarderModification()"
+        class="btn-primary"
+        [disabled]="!demandeModifiee.contenu.trim() || !demandeModifiee.typeDemande">
+        <i class="fas fa-save"></i> Sauvegarder
+      </button>
+    </div>
+  </div>
+</div>
+
+</div>
