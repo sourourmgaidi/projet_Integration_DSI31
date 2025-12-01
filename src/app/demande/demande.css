@@ -18,6 +18,7 @@
     0 4px 24px rgba(0, 0, 0, 0.04);
   border: 1px solid #e1e5e9;
   overflow: hidden;
+  animation: cardEntrance 0.6s ease-out;
 }
 
 .form-header {
@@ -122,13 +123,6 @@ h2 {
   color: #1f2937;
   font-size: 0.9375rem;
   font-weight: 400;
-}
-
-.form-input:focus::placeholder {
-  color: #cbd5e0;
-}
-
-.form-select {
   appearance: none;
   padding-right: 50px;
   cursor: pointer;
@@ -136,6 +130,10 @@ h2 {
   background-repeat: no-repeat;
   background-position: right 18px center;
   background-size: 16px;
+}
+
+.form-input:focus::placeholder {
+  color: #cbd5e0;
 }
 
 .form-input:focus, .form-select:focus {
@@ -146,6 +144,168 @@ h2 {
   transform: translateY(-1px);
 }
 
+/* Styles pour les inputs file */
+.file-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px dashed #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #374151;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+}
+
+.file-input:hover {
+  border-color: #667eea;
+  background: #f0f4ff;
+}
+
+.file-input:focus {
+  outline: none;
+  border-color: #667eea;
+  background: #fafbff;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+/* Prévisualisation des images */
+.preview-images {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.preview-images .preview-item {
+  background: #ffffff;
+  border: 2px solid #f1f5f9;
+  border-radius: 12px;
+  padding: 16px;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  animation: slideIn 0.3s ease-out;
+}
+
+.preview-images .preview-item:hover {
+  transform: translateY(-2px);
+  border-color: #667eea;
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+}
+
+.preview-image {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  border: 1px solid #e2e8f0;
+}
+
+.preview-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Liste des vidéos */
+.preview-list {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.video-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: #ffffff;
+  border: 2px solid #f1f5f9;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  animation: slideIn 0.3s ease-out;
+}
+
+.video-item:hover {
+  transform: translateY(-1px);
+  border-color: #667eea;
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.1);
+}
+
+.file-icon {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.file-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.file-name {
+  color: #374151;
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-size {
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* Boutons de suppression */
+.delete-btn {
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.preview-images .delete-btn {
+  width: 100%;
+}
+
+.delete-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+}
+
+.delete-btn:active {
+  transform: translateY(0);
+}
+
+/* Submit Button */
 .submit-button {
   width: 100%;
   padding: 16px 28px;
@@ -183,6 +343,11 @@ h2 {
   background: #e2e8f0;
   color: #94a3b8;
   cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.submit-button:disabled:hover {
   transform: none;
   box-shadow: none;
 }
@@ -255,67 +420,22 @@ h2 {
   font-style: normal;
 }
 
-/* Responsive */
-@media (max-width: 640px) {
-  .professional-container {
-    padding: 20px 16px;
-  }
-  
-  .form-header {
-    padding: 32px 24px 24px;
-  }
-  
-  .professional-form {
-    padding: 32px 24px 24px;
-  }
-  
-  h2 {
-    font-size: 1.5rem;
-  }
-  
-  .header-icon {
-    width: 56px;
-    height: 56px;
-    font-size: 1.25rem;
-  }
-  
-  .form-input, .form-select {
-    padding: 12px 16px;
-    font-size: 0.9375rem;
-    min-height: 48px;
-    height: 48px;
-  }
-  
-  .submit-button {
-    height: 48px;
-    padding: 12px 24px;
-  }
-}
-
-@media (max-width: 480px) {
-  .form-input, .form-select {
-    padding: 11px 14px;
-    font-size: 0.9375rem;
-    min-height: 46px;
-    height: 46px;
-  }
-  
-  .submit-button {
-    padding: 11px 20px;
-    font-size: 0.875rem;
-    height: 46px;
-  }
-}
-
-/* Animation d'entrée */
-.form-card {
-  animation: cardEntrance 0.6s ease-out;
-}
-
+/* Animations */
 @keyframes cardEntrance {
   from {
     opacity: 0;
     transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -354,245 +474,43 @@ h2 {
 .form-select::-ms-expand {
   display: none;
 }
-/* Styles pour les prévisualisations */
-.preview-images {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 12px;
-  margin-top: 12px;
-}
-
-.preview-item {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 12px;
-  text-align: center;
-}
-
-.preview-item img {
-  border-radius: 6px;
-  margin-bottom: 8px;
-}
-
-.delete-btn {
-  background: #ef4444;
-  color: white;
-  border: none;
-  padding: 6px 12px;
-  border-radius: 6px;
-  font-size: 0.75rem;
-  cursor: pointer;
-  width: 100%;
-}
-
-.preview-list {
-  margin-top: 12px;
-}
-
-.preview-list .preview-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 12px;
-  margin-bottom: 8px;
-}
-
-.file-name {
-  color: #374151;
-  font-size: 0.875rem;
-}
-/* Styles pour les inputs file */
-.file-input {
-  width: 100%;
-  padding: 12px 16px;
-  border: 2px dashed #e2e8f0;
-  border-radius: 10px;
-  background: #f8fafc;
-  color: #374151;
-  font-size: 0.875rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-sizing: border-box;
-  margin-bottom: 8px;
-}
-
-.file-input:hover {
-  border-color: #667eea;
-  background: #f0f4ff;
-}
-
-.file-input:focus {
-  outline: none;
-  border-color: #667eea;
-  background: #fafbff;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-}
-
-/* Prévisualisation des images */
-.preview-images {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 16px;
-  margin-top: 16px;
-}
-
-.preview-images .preview-item {
-  background: #ffffff;
-  border: 2px solid #f1f5f9;
-  border-radius: 12px;
-  padding: 16px;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  display: flex;
-  flex-direction: column;
-}
-
-.preview-images .preview-item:hover {
-  transform: translateY(-2px);
-  border-color: #667eea;
-  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
-}
-
-.preview-image {
-  width: 100%;
-  height: 120px;
-  object-fit: cover;
-  border-radius: 8px;
-  margin-bottom: 12px;
-  border: 1px solid #e2e8f0;
-}
-
-.preview-info {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-/* Liste des vidéos */
-.preview-list {
-  margin-top: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.video-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px;
-  background: #ffffff;
-  border: 2px solid #f1f5f9;
-  border-radius: 12px;
-  transition: all 0.3s ease;
-}
-
-.video-item:hover {
-  transform: translateY(-1px);
-  border-color: #667eea;
-  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.1);
-}
-
-.file-icon {
-  width: 40px;
-  height: 40px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  font-size: 1rem;
-  flex-shrink: 0;
-}
-
-.file-info {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.file-name {
-  color: #374151;
-  font-size: 0.875rem;
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.file-size {
-  color: #64748b;
-  font-size: 0.75rem;
-  font-weight: 500;
-}
-
-/* Boutons de suppression */
-.delete-btn {
-  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
-  color: white;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 8px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.preview-images .delete-btn {
-  width: 100%;
-  justify-content: center;
-}
-
-.delete-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
-}
-
-.delete-btn:active {
-  transform: translateY(0);
-}
-
-/* État désactivé du bouton */
-.submit-button:disabled {
-  background: #e2e8f0;
-  color: #94a3b8;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
-}
-
-.submit-button:disabled:hover {
-  transform: none;
-  box-shadow: none;
-}
-
-/* Animation pour les nouveaux éléments */
-.preview-item {
-  animation: slideIn 0.3s ease-out;
-}
-
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
 /* Responsive */
 @media (max-width: 640px) {
+  .professional-container {
+    padding: 20px 16px;
+  }
+  
+  .form-header {
+    padding: 32px 24px 24px;
+  }
+  
+  .professional-form {
+    padding: 32px 24px 24px;
+  }
+  
+  h2 {
+    font-size: 1.5rem;
+  }
+  
+  .header-icon {
+    width: 56px;
+    height: 56px;
+    font-size: 1.25rem;
+  }
+  
+  .form-input, .form-select {
+    padding: 12px 16px;
+    font-size: 0.9375rem;
+    min-height: 48px;
+    height: 48px;
+  }
+  
+  .submit-button {
+    height: 48px;
+    padding: 12px 24px;
+  }
+  
   .preview-images {
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     gap: 12px;
@@ -614,6 +532,19 @@ h2 {
 }
 
 @media (max-width: 480px) {
+  .form-input, .form-select {
+    padding: 11px 14px;
+    font-size: 0.9375rem;
+    min-height: 46px;
+    height: 46px;
+  }
+  
+  .submit-button {
+    padding: 11px 20px;
+    font-size: 0.875rem;
+    height: 46px;
+  }
+  
   .preview-images {
     grid-template-columns: repeat(2, 1fr);
     gap: 10px;

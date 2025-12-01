@@ -1,45 +1,44 @@
-
 <div class="notifications-container">
-  <!-- En-tête -->
+  <!-- Header -->
   <div class="notifications-header">
-    <h1><i class="fas fa-bell"></i> Mes Notifications</h1>
+    <h1><i class="fas fa-bell"></i> My Notifications</h1>
     <div class="header-actions">
-      <button (click)="recharger()" class="btn-reload" title="Actualiser">
+      <button (click)="recharger()" class="btn-reload" title="Refresh">
         <i class="fas fa-sync-alt"></i>
       </button>
       <span class="unread-badge" *ngIf="getUnreadCount() > 0">
-        {{ getUnreadCount() }} non lue(s)
+        {{ getUnreadCount() }} unread
       </span>
     </div>
   </div>
 
-  <!-- État de chargement -->
+  <!-- Loading state -->
   <div *ngIf="chargementEnCours" class="loading-state">
     <div class="spinner"></div>
-    <p>Chargement de vos notifications...</p>
+    <p>Loading your notifications...</p>
   </div>
 
-  <!-- Erreur de chargement -->
+  <!-- Loading error -->
   <div *ngIf="!chargementEnCours && erreurChargement" class="error-state">
     <i class="fas fa-exclamation-triangle"></i>
-    <h3>Erreur de chargement</h3>
+    <h3>Loading error</h3>
     <p>{{ erreurChargement }}</p>
     <button (click)="recharger()" class="btn-retry">
-      <i class="fas fa-redo"></i> Réessayer
+      <i class="fas fa-redo"></i> Try again
     </button>
   </div>
 
-  <!-- Liste des notifications -->
+  <!-- Notifications list -->
   <div *ngIf="!chargementEnCours && !erreurChargement" class="notifications-list">
     
-    <!-- Message si aucune notification -->
+    <!-- Message if no notifications -->
     <div *ngIf="notifications.length === 0" class="empty-state">
       <i class="fas fa-bell-slash"></i>
-      <h3>Aucune notification</h3>
-      <p>Vous n'avez pas encore de notifications.</p>
+      <h3>No notifications</h3>
+      <p>You don't have any notifications yet.</p>
     </div>
 
-    <!-- Liste des notifications -->
+    <!-- Notifications list -->
     <div *ngIf="notifications.length > 0" class="notifications-grid">
       <div *ngFor="let notif of notifications" 
            class="notification-card"
@@ -59,7 +58,7 @@
               </span>
               <span *ngIf="notif.emetteur" class="notification-emetteur">
                 <i class="fas fa-user"></i>
-                De : {{ getEmetteurName(notif) }}
+                From : {{ getEmetteurName(notif) }}
               </span>
               <span [class]="'notification-statut ' + getNotificationClass(notif.statut)">
                 {{ notif.statut }}
@@ -69,19 +68,19 @@
         </div>
 
         <div class="notification-actions">
-          <!-- Marquer comme lu pour les notifications non lues -->
+          <!-- Mark as read for unread notifications -->
           <button *ngIf="!notif.lu" 
                   (click)="markAsRead(notif.id)" 
                   class="btn-mark-read"
-                  title="Marquer comme lu">
-            <i class="fas fa-check"></i> Marquer comme lu
+                  title="Mark as read">
+            <i class="fas fa-check"></i> Mark as read
           </button>
 
-          <!-- Bouton supprimer -->
+          <!-- Delete button -->
           <button (click)="deleteNotification(notif.id)" 
                   class="btn-delete"
-                  title="Supprimer">
-            <i class="fas fa-trash"></i> Supprimer
+                  title="Delete">
+            <i class="fas fa-trash"></i> Delete
           </button>
         </div>
 

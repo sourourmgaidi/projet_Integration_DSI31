@@ -4,14 +4,14 @@
       <div class="header-icon">
         <i class="fas fa-file-alt"></i>
       </div>
-      <h2>Nouvelle Demande</h2>
-      <p class="header-subtitle">Remplissez les informations nécessaires pour votre demande</p>
+      <h2>New Request</h2>
+      <p class="header-subtitle">Fill in the necessary information for your request</p>
     </div>
 
     <form class="professional-form">
-      <!-- Contenu -->
+      <!-- Content -->
       <div class="form-group">
-        <label for="contenu" class="form-label">Description de la demande</label>
+        <label for="contenu" class="form-label">Request Description</label>
         <div class="input-container">
           <input
             type="text"
@@ -19,15 +19,15 @@
             name="contenu"
             [(ngModel)]="nouvelleDemande.contenu"
             class="form-input"
-            placeholder="Décrivez votre demande en détail"
+            placeholder="Describe your request in detail"
             required
           />
         </div>
       </div>
 
-      <!-- Type de demande -->
+      <!-- Request type -->
       <div class="form-group">
-        <label for="typeDemande" class="form-label">Type de demande</label>
+        <label for="typeDemande" class="form-label">Request Type</label>
         <div class="select-container">
           <select
             id="typeDemande"
@@ -36,13 +36,32 @@
             class="form-select"
             required
           >
-            <option value="">--Sélectionner--</option>
-            <option value="NOURRITURE">Nourriture</option>
-            <option value="LOGEMENT">Logement</option>
-            <option value="ARGENT">Argent</option>
-            <option value="VETEMENT">Vêtement</option>
-            <option value="EDUCATION">Éducation</option>
-            <option value="SANTE">Santé</option>
+            <option value="">--Select--</option>
+            <option value="NOURRITURE">Food</option>
+            <option value="LOGEMENT">Housing</option>
+            <option value="ARGENT">Money</option>
+            <option value="VETEMENT">Clothing</option>
+            <option value="EDUCATION">Education</option>
+            <option value="SANTE">Health</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Region selection -->
+      <div class="form-group">
+        <label for="region" class="form-label">Region</label>
+        <div class="select-container">
+          <select
+            id="region"
+            name="region"
+            [(ngModel)]="nouvelleDemande.region"
+            class="form-select"
+            required
+          >
+            <option value="">--Select your region--</option>
+            <option *ngFor="let region of regions" [value]="region">
+              {{ region }}
+            </option>
           </select>
         </div>
       </div>
@@ -58,23 +77,23 @@
           class="file-input"
         />
         
-        <!-- Prévisualisation des images -->
+        <!-- Image preview -->
         <div class="preview-images" *ngIf="imagePreviews.length > 0">
           <div *ngFor="let preview of imagePreviews; let i = index" class="preview-item">
             <img [src]="preview" [alt]="'Image ' + (i + 1)" class="preview-image">
             <div class="preview-info">
               <span class="file-name">{{ images[i]?.name }}</span>
               <button type="button" (click)="supprimerImage(i)" class="delete-btn">
-                <i class="fas fa-trash"></i> Supprimer
+                <i class="fas fa-trash"></i> Delete
               </button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Vidéos -->
+      <!-- Videos -->
       <div class="form-group">
-        <label class="form-label">Vidéos</label>
+        <label class="form-label">Videos</label>
         <input 
           type="file" 
           (change)="onVideosSelected($event)" 
@@ -83,7 +102,7 @@
           class="file-input"
         />
         
-        <!-- Liste des vidéos -->
+        <!-- Video list -->
         <div class="preview-list" *ngIf="videos.length > 0">
           <div *ngFor="let video of videos; let i = index" class="preview-item video-item">
             <div class="file-icon">
@@ -105,15 +124,15 @@
         type="button" 
         (click)="ajouterDemande()" 
         class="submit-button"
-        [disabled]="!nouvelleDemande.contenu || !nouvelleDemande.typeDemande"
+        [disabled]="!nouvelleDemande.contenu || !nouvelleDemande.typeDemande || !nouvelleDemande.region"
       >
-        <span class="button-text">Ajouter la demande</span>
+        <span class="button-text">Add Request</span>
         <i class="fas fa-paper-plane button-icon"></i>
       </button>
     </form>
 
     <div class="form-footer">
-      <p><i class="fas fa-shield-alt"></i> Vos informations sont sécurisées et confidentielles</p>
+      <p><i class="fas fa-shield-alt"></i> Your information is secure and confidential</p>
     </div>
   </div>
 </div>

@@ -8,6 +8,7 @@ export interface Demande {
   id?: string;
   contenu: string;
   typeDemande: string;
+  region?: string; // ✅ CORRECTION: Rendre region optionnel
   etat?: 'EN_ATTENTE' | 'ACCEPTEE' | 'REFUSEE';
   dateCreation?: string;
   imageUrls?: string[];
@@ -50,7 +51,6 @@ export class DemandeService {
       return new HttpHeaders();
     }
     
-    // Vérifier la validité du token
     if (!this.keycloakService.isTokenValid()) {
       console.error('❌ Token expiré ou invalide');
       this.keycloakService.logout();
@@ -63,7 +63,6 @@ export class DemandeService {
     });
   }
 
-  // Headers spécifiques pour FormData
   private getAuthHeadersFormData(): HttpHeaders {
     const token = this.keycloakService.getToken();
     
@@ -114,7 +113,7 @@ export class DemandeService {
   }
 
   // -------------------------------
-  // 📋 RÉCUPÉRER MES DEMANDES - CORRIGÉ
+  // 📋 RÉCUPÉRER MES DEMANDES
   // -------------------------------
   getMesDemandes(): Observable<Demande[]> {
     console.log('🔄 getMesDemandes() appelé');
@@ -131,13 +130,11 @@ export class DemandeService {
       return throwError(() => new Error('Erreur d\'authentification'));
     }
 
-    console.log('📡 Envoi requête GET vers:', `${this.apiUrl}/needy/mes-demandes`);
-
     return this.http.get<Demande[]>(
       `${this.apiUrl}/needy/mes-demandes`,
       { 
         headers: headers,
-        withCredentials: true // Important pour les cookies de session
+        withCredentials: true
       }
     ).pipe(
       tap({
@@ -147,9 +144,6 @@ export class DemandeService {
         },
         error: (error) => {
           console.error('❌ Erreur dans la requête getMesDemandes:', error);
-        },
-        complete: () => {
-          console.log('🏁 Requête getMesDemandes complétée');
         }
       }),
       catchError(this.handleError.bind(this))
@@ -157,10 +151,10 @@ export class DemandeService {
   }
 
   // -------------------------------
-  // ➕ AJOUTER UNE DEMANDE AVEC FICHIERS
+  // ➕ AJOUTER UNE DEMANDE AVEC FICHIERS (CORRIGÉ)
   // -------------------------------
   ajouterDemande(
-    demande: { contenu: string; typeDemande: string },
+    demande: { contenu: string; typeDemande: string; region?: string }, // ✅ CORRECTION: region optionnel
     images: File[],
     videos: File[]
   ): Observable<Demande> {
@@ -178,7 +172,7 @@ export class DemandeService {
     images?.forEach(img => formData.append('images', img));
     videos?.forEach(vid => formData.append('videos', vid));
 
-    console.log('📤 Envoi nouvelle demande avec fichiers');
+    console.log('📤 Envoi nouvelle demande avec région:', demande.region);
 
     return this.http.post<Demande>(
       `${this.apiUrl}/ajouter`,
@@ -192,11 +186,11 @@ export class DemandeService {
   }
 
   // -------------------------------
-  // 📝 MODIFIER UNE DEMANDE AVEC FICHIERS
+  // 📝 MODIFIER UNE DEMANDE AVEC FICHIERS (CORRIGÉ)
   // -------------------------------
   modifierDemande(
     id: string,
-    demande: { contenu: string; typeDemande: string },
+    demande: { contenu: string; typeDemande: string; region?: string }, // ✅ CORRECTION: region optionnel
     images: File[],
     videos: File[]
   ): Observable<Demande> {
@@ -226,9 +220,9 @@ export class DemandeService {
   }
 
   // -------------------------------
-  // 📝 MODIFIER UNE DEMANDE SIMPLE
+  // 📝 MODIFIER UNE DEMANDE SIMPLE (CORRIGÉ)
   // -------------------------------
-  modifierDemandeSimple(id: string, demande: { contenu: string; typeDemande: string }): Observable<Demande> {
+  modifierDemandeSimple(id: string, demande: { contenu: string; typeDemande: string; region?: string }): Observable<Demande> {
     return this.http.put<Demande>(
       `${this.apiUrl}/needy/${id}`,
       demande,
@@ -313,5 +307,61 @@ export class DemandeService {
     }).pipe(
       catchError(this.handleError.bind(this))
     );
+ 
   }
+  // Dans votre DemandeService - AJOUTER cette méthode
+modifierDemandeAvecRegion(
+  id: string,
+  demande: { contenu: string; typeDemande: string; region: string },
+  images: File[],
+  videos: File[]
+): Observable<Demande> {
+
+  if (!this.keycloakService.isLoggedIn()) {
+    return throwError(() => new Error('Utilisateur non authentifié'));
+  }
+
+  const formData = new FormData();
+  formData.append(
+    'demande',
+    new Blob([JSON.stringify({
+      contenu: demande.contenu,
+      typeDemande: demande.typeDemande,
+      region: demande.region // ✅ ENVOYER LA RÉGION
+    })], { type: 'application/json' })
+  );
+
+  images?.forEach(img => formData.append('images', img));
+  videos?.forEach(vid => formData.append('videos', vid));
+
+  console.log('📤 Modification avec région:', demande.region);
+
+  return this.http.put<Demande>(
+    `${this.apiUrl}/needy/${id}/avec-fichiers`,
+    formData,
+    { 
+      headers: this.getAuthHeadersFormData()
+    }
+  ).pipe(
+    catchError(this.handleError.bind(this))
+  );
+}
+
+// ET AUSSI pour la modification simple
+modifierDemandeSimpleAvecRegion(
+  id: string, 
+  demande: { contenu: string; typeDemande: string; region: string }
+): Observable<Demande> {
+  return this.http.put<Demande>(
+    `${this.apiUrl}/needy/${id}`,
+    {
+      contenu: demande.contenu,
+      typeDemande: demande.typeDemande,
+      region: demande.region // ✅ ENVOYER LA RÉGION
+    },
+    { headers: this.getAuthHeaders() }
+  ).pipe(
+    catchError(this.handleError.bind(this))
+  );
+}
 }

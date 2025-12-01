@@ -1,0 +1,196 @@
+<div class="posts-container">
+  
+  <!-- En-tête avec filtres -->
+  <div class="posts-header">
+    <h2>Publications</h2>
+    
+    <div class="filters">
+      <select [(ngModel)]="selectedType" (change)="filterByType()" class="filter-select">
+        <option value="">Toutes les catégories</option>
+        <option *ngFor="let type of availableTypes" [value]="type">
+          {{ getTypeDisplayName(type) }}
+        </option>
+      </select>
+
+      <div class="search-box">
+        <button (click)="loadPosts()" class="refresh-btn">
+          <i class="fas fa-sync-alt"></i> Actualiser
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Liste des posts -->
+  <div class="posts-list">
+    
+    <!-- Message si aucun post -->
+    <div *ngIf="posts.length === 0" class="no-posts">
+      <i class="fas fa-newspaper"></i>
+      <h3>Aucune publication trouvée</h3>
+      <p>Soyez le premier à publier quelque chose !</p>
+    </div>
+
+    <!-- Posts -->
+    <div *ngFor="let post of posts" class="post-card">
+      
+      <!-- En-tête du post -->
+      <div class="post-header">
+        <h3 class="post-type" [style.background-color]="getTypeColor(post.typeDemande)">
+          {{ getTypeDisplayName(post.typeDemande) }}
+        </h3>
+        <span class="post-date">{{ formatDate(post.dateCreation) }}</span>
+      </div>
+      
+      <!-- Contenu du post -->
+      <div class="post-content">
+        <p>{{ post.contenu }}</p>
+        
+       <div *ngIf="hasImages(post)" class="post-images">
+  <img 
+    *ngFor="let imageUrl of getPostImages(post)" 
+    [src]="imageUrl" 
+    class="post-image" 
+    (click)="openImage(imageUrl)"
+    (error)="handleImageError($event)"
+    [alt]="'Image du post ' + post.id">
+</div>
+      
+      <!-- Auteur -->
+      <div class="post-author">
+        <small>
+          Publié par {{ post.user?.firstName || 'Utilisateur' }} {{ post.user?.lastName || '' }}
+          <span *ngIf="post.region">• 📍 {{ post.region }}</span>
+        </small>
+      </div>
+
+      <!-- Statistiques -->
+      <div class="post-stats">
+        <span *ngIf="getLikesCount(post) > 0" class="stat-item">
+          ❤️ {{ getLikesCount(post) }} j'aime
+        </span>
+        <span *ngIf="getCommentsCount(post) > 0" class="stat-item">
+          💬 {{ getCommentsCount(post) }} commentaires
+        </span>
+        <span *ngIf="getSharesCount(post) > 0" class="stat-item">
+          🔄 {{ getSharesCount(post) }} partages
+        </span>
+      </div>
+
+      <!-- Actions du post -->
+      <div class="post-actions">
+        <!-- Bouton Like -->
+        <button 
+          (click)="toggleLike(post)" 
+          [class.liked]="isLiked(post)"
+          [disabled]="loadingLikes[post.id]"
+          class="action-btn like-btn">
+          <span class="like-icon">{{ isLiked(post) ? '❤️' : '🤍' }}</span>
+          {{ isLiked(post) ? 'Je n\'aime plus' : 'J\'aime' }}
+        </button>
+
+        <!-- Bouton Commentaires -->
+        <button 
+          (click)="toggleComments(post.id)" 
+          class="action-btn comment-btn">
+          💬 {{ showComments[post.id] ? 'Masquer' : 'Commenter' }}
+        </button>
+
+        <!-- Bouton Partager -->
+        <button 
+          (click)="sharePost(post)" 
+          class="action-btn share-btn">
+          🔄 Partager
+        </button>
+
+        <!-- Bouton Don -->
+        <a [routerLink]="getDonateLink(post.typeDemande)" class="action-btn donate-btn">
+          🎁 Faire un don
+        </a>
+      </div>
+
+      <!-- Section commentaires -->
+      <div *ngIf="showComments[post.id]" class="comments-section">
+        
+        <!-- En-tête avec bouton Fermer -->
+        <div class="comments-header">
+          <h4>Commentaires ({{ getCommentsCount(post) }})</h4>
+          <button 
+            (click)="toggleComments(post.id)" 
+            class="close-comments-btn">
+            ✕ Fermer
+          </button>
+        </div>
+
+        <!-- Chargement des commentaires -->
+        <div *ngIf="loadingComments[post.id]" class="loading-comments">
+          <div class="spinner-small"></div>
+          <span>Chargement des commentaires...</span>
+        </div>
+
+        <!-- Liste des commentaires -->
+        <div *ngIf="!loadingComments[post.id]">
+          <!-- Message si aucun commentaire -->
+          <div *ngIf="!comments[post.id] || comments[post.id].length === 0" class="no-comments">
+            <p>Soyez le premier à commenter ce post !</p>
+          </div>
+
+          <!-- Commentaires existants -->
+          <div *ngFor="let comment of comments[post.id]" class="comment-card">
+            <div class="comment-header">
+              <strong>{{ comment.user.firstName || 'Utilisateur' }} {{ comment.user.lastName || '' }}</strong>
+              <small>{{ formatDate(comment.dateCreation) }}</small>
+            </div>
+            
+            <div *ngIf="editingComment[comment.id]" class="edit-comment">
+              <textarea 
+                [(ngModel)]="comment.contenu" 
+                rows="3" 
+                class="comment-edit-textarea"
+                placeholder="Modifier votre commentaire...">
+              </textarea>
+              <div class="comment-actions">
+                <button (click)="saveComment(comment)" class="save-btn">Enregistrer</button>
+                <button (click)="cancelEdit(comment)" class="cancel-btn">Annuler</button>
+              </div>
+            </div>
+            
+            <div *ngIf="!editingComment[comment.id]" class="comment-content">
+              <p>{{ comment.contenu }}</p>
+              <div class="comment-actions">
+                <button (click)="editComment(comment)" class="edit-btn">Modifier</button>
+                <button (click)="deleteComment(comment)" class="delete-btn">Supprimer</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Formulaire d'ajout de commentaire -->
+        <div class="add-comment">
+          <h4>Ajouter un commentaire</h4>
+          <textarea 
+            [(ngModel)]="newComment[post.id]" 
+            placeholder="Écrivez votre commentaire ici..."
+            rows="3"
+            class="comment-textarea">
+          </textarea>
+          <div class="add-comment-actions">
+            <button 
+              (click)="addComment(post)" 
+              [disabled]="!newComment[post.id]?.trim() || addingComment[post.id]"
+              class="add-comment-btn">
+              <span *ngIf="addingComment[post.id]" class="loading-spinner-small"></span>
+              {{ addingComment[post.id] ? 'Publication...' : 'Publier' }}
+            </button>
+            
+            <!-- BOUTON ANNULER -->
+            <button 
+              (click)="toggleComments(post.id)" 
+              class="cancel-comment-btn">
+              Annuler
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

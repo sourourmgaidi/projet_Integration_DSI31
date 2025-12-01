@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DemandeService, Demande } from '../services/demande';
-import { KeycloakService } from '../services/keycloak'; // Import ajouté
+import { KeycloakService } from '../services/keycloak';
 
 @Component({
   selector: 'app-demande',
@@ -12,14 +12,23 @@ import { KeycloakService } from '../services/keycloak'; // Import ajouté
   styleUrls: ['./demande.css']
 })
 export class DemandeComponent {
-  nouvelleDemande = { contenu: '', typeDemande: '' };
+  // ✅ AJOUT: Champ région
+  nouvelleDemande = { contenu: '', typeDemande: '', region: '' };
   images: File[] = [];
   videos: File[] = [];
   imagePreviews: string[] = [];
 
+  // ✅ AJOUT: Liste des régions tunisiennes
+  regions = [
+    'Ariana', 'Béja', 'Ben Arous', 'Bizerte', 'Gabès', 'Gafsa', 'Jendouba',
+    'Kairouan', 'Kasserine', 'Kébili', 'Le Kef', 'Mahdia', 'Manouba', 'Médenine',
+    'Monastir', 'Nabeul', 'Sfax', 'Sidi Bouzid', 'Siliana', 'Sousse', 'Tataouine',
+    'Tozeur', 'Tunis', 'Zaghouan'
+  ];
+
   constructor(
     private demandeService: DemandeService,
-    private keycloakService: KeycloakService // Injection ajoutée
+    private keycloakService: KeycloakService
   ) {}
 
   // -------------------------------
@@ -74,15 +83,15 @@ export class DemandeComponent {
   }
 
   // -------------------------------
-  // AJOUTER UNE DEMANDE - CORRIGÉ
+  // AJOUTER UNE DEMANDE - AVEC RÉGION
   // -------------------------------
   ajouterDemande(): void {
-    if (!this.nouvelleDemande.contenu || !this.nouvelleDemande.typeDemande) {
+    // ✅ Vérification du champ région
+    if (!this.nouvelleDemande.contenu || !this.nouvelleDemande.typeDemande || !this.nouvelleDemande.region) {
       alert('Veuillez remplir tous les champs !');
       return;
     }
 
-    // CORRECTION : Utiliser KeycloakService au lieu de localStorage
     if (!this.keycloakService.isLoggedIn()) {
       alert('Utilisateur non connecté !');
       return;
@@ -104,13 +113,14 @@ export class DemandeComponent {
       return;
     }
 
-    // ✅ Appel avec le bon service
+    // ✅ Appel avec le nouveau champ région
     this.demandeService
       .ajouterDemande(this.nouvelleDemande, this.images, this.videos)
       .subscribe({
         next: (demande: Demande) => {
           alert('Demande ajoutée avec succès !');
-          this.nouvelleDemande = { contenu: '', typeDemande: '' };
+          // ✅ Réinitialiser aussi la région
+          this.nouvelleDemande = { contenu: '', typeDemande: '', region: '' };
           this.images = [];
           this.videos = [];
           this.imagePreviews = [];
@@ -119,7 +129,7 @@ export class DemandeComponent {
           console.error('Erreur ajout avec fichiers', err);
           if (err.status === 401) {
             alert('Erreur d\'authentification. Token peut-être expiré.');
-            this.keycloakService.logout(); // Déconnexion si token invalide
+            this.keycloakService.logout();
           } else {
             alert('Erreur : ' + (err.error?.message || err.message));
           }

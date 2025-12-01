@@ -7,10 +7,10 @@ import { AddDonComponent } from './dons/add-don/add-don';
 import { Home } from './home/home';
 import { AlertsComponent } from './alerts/alerts';
 import { DemandesEnAttenteAdminComponent } from './demandes-en-attente-admin/demandes-en-attente-admin';
-import { PostListComponent } from './posts-list/posts-list';
 import { ProfileComponent } from './profile/profile';
 import { MesDemandesComponent } from './mes-demandes/mes-demandes';
 import { AdminDashboardComponent } from './admin/admin-dashboard/admin-dashboard';
+import { PostComponent } from './post/post'; 
 
 export const routes: Routes = [
   { path: '', component: Home },          
@@ -22,8 +22,9 @@ export const routes: Routes = [
   { path: 'demandes-en-attente', component: DemandesEnAttenteAdminComponent },
   { path: 'notifications', component: AlertsComponent },
   { path: 'profile', component: ProfileComponent },
+  { path: 'posts', component: PostComponent }, 
 
-  { path: 'posts', component: PostListComponent }, 
+
   { path: 'login', component: Login },
   { path: 'profile', component: UserProfile },
   { path: 'inscription', component: Inscription},
