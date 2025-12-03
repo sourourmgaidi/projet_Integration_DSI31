@@ -45,15 +45,16 @@
       <div class="post-content">
         <p>{{ post.contenu }}</p>
         
-       <div *ngIf="hasImages(post)" class="post-images">
-  <img 
-    *ngFor="let imageUrl of getPostImages(post)" 
-    [src]="imageUrl" 
-    class="post-image" 
-    (click)="openImage(imageUrl)"
-    (error)="handleImageError($event)"
-    [alt]="'Image du post ' + post.id">
-</div>
+        <div *ngIf="hasImages(post)" class="post-images">
+          <img 
+            *ngFor="let imageUrl of getPostImages(post)" 
+            [src]="imageUrl" 
+            class="post-image" 
+            (click)="openImage(imageUrl)"
+            (error)="handleImageError($event)"
+            [alt]="'Image du post ' + post.id">
+        </div>
+      </div>
       
       <!-- Auteur -->
       <div class="post-author">
@@ -74,6 +75,18 @@
         <span *ngIf="getSharesCount(post) > 0" class="stat-item">
           🔄 {{ getSharesCount(post) }} partages
         </span>
+      </div>
+
+      <!-- Indicateur de rôle (optionnel) -->
+      <div *ngIf="keycloakService?.isLoggedIn()" class="role-indicator">
+        <small>
+          <span *ngIf="canMakeDonation()" style="color: green;">
+            ✅ Vous pouvez faire un don ({{ keycloakService.getRoles().join(', ') }})
+          </span>
+          <span *ngIf="!canMakeDonation()" style="color: orange;">
+            ⚠️ Rôle nécessaire: DONNATEUR ou ASSOCIATION
+          </span>
+        </small>
       </div>
 
       <!-- Actions du post -->
@@ -102,10 +115,13 @@
           🔄 Partager
         </button>
 
-        <!-- Bouton Don -->
-        <a [routerLink]="getDonateLink(post.typeDemande)" class="action-btn donate-btn">
+        <!-- ✅ BOUTON DON CORRIGÉ -->
+        <button 
+          (click)="navigateToDonation(post)" 
+          class="action-btn donate-btn"
+          [title]="getUserRoleInfo()">
           🎁 Faire un don
-        </a>
+        </button>
       </div>
 
       <!-- Section commentaires -->

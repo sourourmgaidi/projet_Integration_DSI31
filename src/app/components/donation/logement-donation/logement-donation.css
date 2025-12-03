@@ -1,0 +1,481 @@
+/* src/app/components/donation/logement-donation/logement-donation.css */
+
+/* Container principal */
+.logement-donation-container {
+  max-width: 800px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+/* En-tête avec fond spécial */
+.logement-header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+  padding: 2rem;
+  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+  border-radius: 12px;
+  border: 1px solid #90caf9;
+  box-shadow: 0 4px 12px rgba(33, 150, 243, 0.1);
+}
+
+.logement-header h1 {
+  color: #1565c0;
+  font-size: 2.2rem;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.logement-header p {
+  color: #455a64;
+  font-size: 1.1rem;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Carte principale */
+.logement-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  padding: 2rem;
+  margin-bottom: 2rem;
+  border: 1px solid #e0e0e0;
+}
+
+/* Sections du formulaire */
+.logement-section {
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #eee;
+}
+
+.logement-section:last-child {
+  border-bottom: none;
+}
+
+.logement-section-title {
+  color: #1565c0;
+  font-size: 1.4rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #1565c0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Section caractéristiques spéciale */
+.logement-details-section {
+  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+  border: 2px solid #90caf9;
+  border-radius: 10px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Groupes de formulaire */
+.logement-form-group {
+  margin-bottom: 1.5rem;
+}
+
+.logement-form-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: #263238;
+  font-weight: 500;
+}
+
+.logement-required {
+  color: #e53935;
+}
+
+.logement-form-control {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid #b0bec5;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: all 0.3s;
+  background: white;
+}
+
+.logement-form-control:focus {
+  outline: none;
+  border-color: #1565c0;
+  box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.2);
+}
+
+select.logement-form-control {
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231565c0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 1em;
+  padding-right: 2.5rem;
+}
+
+/* Inputs pour superficie et pièces */
+.logement-number-input {
+  text-align: center;
+  font-weight: 500;
+}
+
+.logement-number-input::placeholder {
+  text-align: center;
+}
+
+/* Équipements */
+.equipements-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0.8rem;
+  margin-top: 0.5rem;
+}
+
+.equipement-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem;
+  background: white;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.equipement-option:hover {
+  border-color: #1565c0;
+  background: #e3f2fd;
+}
+
+.equipement-option.selected {
+  border-color: #1565c0;
+  background: #bbdefb;
+  color: #0d47a1;
+}
+
+.equipement-checkbox {
+  margin: 0;
+}
+
+.equipement-label {
+  cursor: pointer;
+  font-weight: 500;
+  flex: 1;
+}
+
+/* Services (ascenseur, parking) */
+.services-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.service-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.2rem;
+  background: white;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-weight: 500;
+}
+
+.service-toggle:hover {
+  border-color: #1565c0;
+  background: #e3f2fd;
+}
+
+.service-toggle.active {
+  border-color: #1565c0;
+  background: #bbdefb;
+  color: #0d47a1;
+}
+
+.service-icon {
+  font-size: 1.2rem;
+}
+
+/* Section upload */
+.logement-upload-section {
+  background: #f8f9fa;
+  border-radius: 10px;
+  padding: 1.5rem;
+  border: 2px dashed #b0bec5;
+  transition: all 0.3s;
+  text-align: center;
+}
+
+.logement-upload-section:hover {
+  border-color: #1565c0;
+  background: #e3f2fd;
+}
+
+.logement-upload-label {
+  display: block;
+  cursor: pointer;
+  padding: 1.5rem;
+}
+
+.logement-upload-icon {
+  font-size: 3rem;
+  color: #1565c0;
+  margin-bottom: 1rem;
+}
+
+.logement-upload-text {
+  font-size: 1.1rem;
+  color: #455a64;
+  margin-bottom: 0.5rem;
+}
+
+.logement-upload-hint {
+  font-size: 0.9rem;
+  color: #78909c;
+}
+
+.logement-file-input {
+  display: none;
+}
+
+/* Prévisualisation des images */
+.logement-image-previews {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.logement-image-preview {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  border: 2px solid #e0e0e0;
+}
+
+.logement-image-preview:hover {
+  border-color: #1565c0;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+}
+
+.logement-preview-img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  display: block;
+}
+
+.logement-remove-btn {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  background: #e53935;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.9;
+  transition: all 0.2s;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.logement-remove-btn:hover {
+  opacity: 1;
+  transform: scale(1.1);
+  background: #c62828;
+}
+
+/* Boutons */
+.logement-button-group {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+.logement-btn {
+  padding: 0.8rem 2rem;
+  border: none;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 150px;
+}
+
+.logement-btn-primary {
+  background: linear-gradient(135deg, #1565c0, #0d47a1);
+  color: white;
+}
+
+.logement-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #0d47a1, #0a3c7d);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(21, 101, 192, 0.3);
+}
+
+.logement-btn-secondary {
+  background: #78909c;
+  color: white;
+}
+
+.logement-btn-secondary:hover {
+  background: #607d8b;
+  transform: translateY(-2px);
+}
+
+.logement-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* Spinner */
+.logement-spinner {
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: white;
+  animation: logement-spin 1s ease-in-out infinite;
+}
+
+@keyframes logement-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* État de chargement */
+.logement-loading-state {
+  background: #e3f2fd;
+  color: #1565c0;
+  padding: 1rem;
+  border-radius: 8px;
+  border-left: 4px solid #1565c0;
+  margin-top: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Messages d'erreur */
+.logement-error {
+  background: #ffebee;
+  color: #c62828;
+  padding: 1rem;
+  border-radius: 8px;
+  border-left: 4px solid #e53935;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Grid pour formulaire */
+.logement-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+@media (max-width: 768px) {
+  .logement-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Text helpers */
+.logement-text-muted {
+  color: #78909c;
+  font-size: 0.9rem;
+  display: block;
+  margin-top: 0.25rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .logement-card {
+    padding: 1.5rem;
+  }
+  
+  .logement-button-group {
+    flex-direction: column;
+  }
+  
+  .logement-btn {
+    width: 100%;
+  }
+  
+  .equipements-container {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+  
+  .services-container {
+    flex-direction: column;
+  }
+  
+  .service-toggle {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .logement-image-previews {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+}
+
+/* Badges pour type de logement */
+.logement-type-badge {
+  display: inline-block;
+  padding: 0.3rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  background: #e3f2fd;
+  color: #1565c0;
+  border: 1px solid #90caf9;
+}
+
+/* Info importante */
+.logement-important-note {
+  background: #fff8e1;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-top: 1.5rem;
+  border-left: 4px solid #ffb300;
+  color: #5d4037;
+}
+
+/* Adresse field */
+.adresse-input {
+  font-family: monospace;
+  background: #f5f5f5;
+}
+
+/* Checkbox styling */
+.logement-checkbox {
+  accent-color: #1565c0;
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}

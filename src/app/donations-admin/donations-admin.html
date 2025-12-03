@@ -1,0 +1,562 @@
+<div class="donations-admin-container">
+  <!-- En-tête avec titre et statistiques -->
+  <header class="admin-header">
+    <div class="header-content">
+      <h1>
+        <i class="fas fa-hand-holding-heart"></i>
+        Gestion des Donations
+      </h1>
+      <div class="user-info">
+        <span class="welcome-text">
+          <i class="fas fa-user"></i>
+          Connecté en tant que: <strong>{{ getCurrentUser() }}</strong>
+        </span>
+        <button class="btn-logout" (click)="logout()">
+          <i class="fas fa-sign-out-alt"></i> Déconnexion
+        </button>
+      </div>
+    </div>
+    
+    <!-- Statistiques -->
+    <div class="stats-container">
+      <div class="stats-grid">
+        <div class="stat-card total">
+          <div class="stat-icon">
+            <i class="fas fa-list"></i>
+          </div>
+          <div class="stat-content">
+            <h3>{{ stats.total }}</h3>
+            <p>Total Donations</p>
+          </div>
+        </div>
+        
+        <div class="stat-card pending">
+          <div class="stat-icon">
+            <i class="fas fa-clock"></i>
+          </div>
+          <div class="stat-content">
+            <h3>{{ stats.en_attente }}</h3>
+            <p>En Attente</p>
+          </div>
+        </div>
+        
+        <div class="stat-card accepted">
+          <div class="stat-icon">
+            <i class="fas fa-check-circle"></i>
+          </div>
+          <div class="stat-content">
+            <h3>{{ stats.acceptee }}</h3>
+            <p>Acceptées</p>
+          </div>
+        </div>
+        
+        <div class="stat-card rejected">
+          <div class="stat-icon">
+            <i class="fas fa-times-circle"></i>
+          </div>
+          <div class="stat-content">
+            <h3>{{ stats.refusee }}</h3>
+            <p>Refusées</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Section de filtres -->
+  <div class="filters-section">
+    <div class="filters-header">
+      <h2><i class="fas fa-filter"></i> Filtres</h2>
+      <div class="filter-actions">
+        <button class="btn-reset" (click)="resetFilters()">
+          <i class="fas fa-redo"></i> Réinitialiser
+        </button>
+        <button class="btn-export" (click)="exportToCSV()">
+          <i class="fas fa-file-export"></i> Exporter CSV
+        </button>
+        <button class="btn-refresh" (click)="refreshData()">
+          <i class="fas fa-sync-alt"></i> Rafraîchir
+        </button>
+      </div>
+    </div>
+    
+    <div class="filters-grid">
+      <!-- Recherche -->
+      <div class="filter-group">
+        <label for="search">
+          <i class="fas fa-search"></i> Recherche
+        </label>
+        <input 
+          type="text" 
+          id="search"
+          [(ngModel)]="filters.searchTerm"
+          (ngModelChange)="applyFilters()"
+          placeholder="Rechercher par ID, donneur ou détails..."
+          class="search-input"
+        />
+      </div>
+      
+      <!-- Filtre Statut -->
+      <div class="filter-group">
+        <label for="status">
+          <i class="fas fa-flag"></i> Statut
+        </label>
+        <select 
+          id="status"
+          [(ngModel)]="filters.status"
+          (ngModelChange)="applyFilters()"
+          class="filter-select"
+        >
+          @for (option of statusOptions; track option.value) {
+            <option [value]="option.value">
+              {{ option.label }}
+            </option>
+          }
+        </select>
+      </div>
+      
+      <!-- Filtre Catégorie -->
+      <div class="filter-group">
+        <label for="category">
+          <i class="fas fa-tag"></i> Catégorie
+        </label>
+        <select 
+          id="category"
+          [(ngModel)]="filters.category"
+          (ngModelChange)="applyFilters()"
+          class="filter-select"
+        >
+          @for (option of categoryOptions; track option.value) {
+            <option [value]="option.value">
+              {{ option.label }}
+            </option>
+          }
+        </select>
+      </div>
+      
+      <!-- Filtre Région -->
+      <div class="filter-group">
+        <label for="region">
+          <i class="fas fa-map-marker-alt"></i> Région
+        </label>
+        <select 
+          id="region"
+          [(ngModel)]="filters.region"
+          (ngModelChange)="applyFilters()"
+          class="filter-select"
+        >
+          <option value="ALL">Toutes les régions</option>
+          @for (region of regions.slice(1); track region) {
+            <option [value]="region">
+              {{ region }}
+            </option>
+          }
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section principale : Liste des donations -->
+  <main class="donations-main">
+    <!-- Loading state -->
+    @if (loading) {
+      <div class="loading-container">
+        <div class="spinner"></div>
+        <p>Chargement des donations...</p>
+      </div>
+    }
+    
+    <!-- Empty state -->
+    @if (!loading && filteredDonations.length === 0) {
+      <div class="empty-state">
+        <i class="fas fa-inbox"></i>
+        <h3>Aucune donation trouvée</h3>
+        <p>Ajustez vos filtres ou vérifiez si des donations existent.</p>
+      </div>
+    }
+    
+    <!-- Tableau des donations -->
+    @if (!loading && filteredDonations.length > 0) {
+      <div class="donations-table-container">
+        <div class="table-header">
+          <h3>
+            <i class="fas fa-table"></i>
+            Liste des Donations ({{ filteredDonations.length }})
+          </h3>
+          <div class="table-info">
+            Page {{ currentPage }} sur {{ totalPages }}
+            <span class="table-hint">
+              <i class="fas fa-info-circle"></i>
+              Cliquez sur "Voir" pour gérer une donation
+            </span>
+          </div>
+        </div>
+        
+        <div class="table-responsive">
+          <table class="donations-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Date</th>
+                <th>Donneur</th>
+                <th>Catégorie</th>
+                <th>Région</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (donation of paginatedDonations; track donation.id) {
+                <tr [class.selected]="selectedDonation?.id === donation.id">
+                  <td class="donation-id">{{ donation.id | slice:0:8 }}...</td>
+                  <td class="donation-date">{{ formatDate(donation.dateDonation) }}</td>
+                  <td class="donation-donor">
+                    <i class="fas fa-user-circle"></i>
+                    {{ donation.donor?.username || 'Inconnu' }}
+                  </td>
+                  <td class="donation-category">
+                    <span class="category-badge">
+                      {{ getCategoryLabel(donation.categorie) }}
+                    </span>
+                  </td>
+                  <td class="donation-region">
+                    <i class="fas fa-map-pin"></i>
+                    {{ donation.region }}
+                  </td>
+                  <td class="donation-status">
+                    <span class="status-badge" [ngClass]="getStatusClass(donation.status)">
+                      {{ getStatusLabel(donation.status) }}
+                    </span>
+                  </td>
+                  <td class="donation-actions">
+                    <button class="btn-view" (click)="selectDonation(donation)">
+                      <i class="fas fa-eye"></i> Voir
+                    </button>
+                    <button class="btn-delete" (click)="deleteDonation(donation.id)">
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        
+        <!-- Pagination -->
+        @if (totalPages > 1) {
+          <div class="pagination">
+            <button 
+              class="page-btn" 
+              [disabled]="currentPage === 1"
+              (click)="changePage(currentPage - 1)"
+            >
+              <i class="fas fa-chevron-left"></i> Précédent
+            </button>
+            
+            <div class="page-numbers">
+              @for (page of [].constructor(totalPages); track page; let i = $index) {
+                <button 
+                  class="page-number" 
+                  [class.active]="currentPage === i + 1"
+                  (click)="changePage(i + 1)"
+                >
+                  {{ i + 1 }}
+                </button>
+              }
+            </div>
+            
+            <button 
+              class="page-btn" 
+              [disabled]="currentPage === totalPages"
+              (click)="changePage(currentPage + 1)"
+            >
+              Suivant <i class="fas fa-chevron-right"></i>
+            </button>
+          </div>
+        }
+      </div>
+    }
+  </main>
+
+  <!-- Modal de détail de donation -->
+  @if (selectedDonation) {
+    <div class="modal-overlay" (click)="closeModal()">
+      <div class="modal-container" (click)="$event.stopPropagation()">
+        <!-- En-tête modal -->
+        <div class="modal-header">
+          <h2>
+            <i class="fas fa-info-circle"></i>
+            Détails de la Donation
+          </h2>
+          <button class="modal-close" (click)="closeModal()">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        
+        <!-- Contenu modal -->
+        <div class="modal-content">
+          <!-- DEBUG SECTION (temporaire - à retirer après test) -->
+          <div style="background: #e3f2fd; padding: 15px; margin-bottom: 20px; border-radius: 8px; border-left: 4px solid #2196f3;">
+            <h4 style="margin-top: 0; color: #1565c0;">Debug Info</h4>
+            <p><strong>Statut:</strong> <span style="background: #fff3cd; padding: 2px 8px; border-radius: 4px;">{{ selectedDonation.status }}</span></p>
+            <p><strong>selectedAction:</strong> <span style="background: #e8f5e9; padding: 2px 8px; border-radius: 4px;">{{ selectedAction }}</span></p>
+            <p><strong>Donation ID:</strong> {{ selectedDonation.id }}</p>
+            <p><strong>Bouton Accepter visible:</strong> {{ selectedDonation.status !== 'ACCEPTEE' }}</p>
+            <p><strong>Bouton Refuser visible:</strong> {{ selectedDonation.status !== 'REFUSEE' }}</p>
+          </div>
+          
+          <!-- Informations principales -->
+          <div class="donation-details">
+            <div class="detail-row">
+              <span class="detail-label">ID:</span>
+              <span class="detail-value">{{ selectedDonation.id }}</span>
+            </div>
+            
+            <div class="detail-row">
+              <span class="detail-label">Date:</span>
+              <span class="detail-value">{{ formatDate(selectedDonation.dateDonation) }}</span>
+            </div>
+            
+            <div class="detail-row">
+              <span class="detail-label">Donneur:</span>
+              <span class="detail-value">
+                <i class="fas fa-user"></i>
+                {{ selectedDonation.donor?.username || 'Inconnu' }}
+                @if (selectedDonation.donor?.role) {
+                  <span class="user-role">
+                    ({{ selectedDonation.donor?.role }})
+                  </span>
+                }
+              </span>
+            </div>
+            
+            <div class="detail-row">
+              <span class="detail-label">Catégorie:</span>
+              <span class="detail-value">
+                <span class="category-badge">
+                  {{ getCategoryLabel(selectedDonation.categorie) }}
+                </span>
+              </span>
+            </div>
+            
+            <div class="detail-row">
+              <span class="detail-label">Région:</span>
+              <span class="detail-value">
+                <i class="fas fa-map-marker-alt"></i>
+                {{ selectedDonation.region }}
+              </span>
+            </div>
+            
+            <div class="detail-row">
+              <span class="detail-label">Statut:</span>
+              <span class="detail-value">
+                <span class="status-badge" [ngClass]="getStatusClass(selectedDonation.status)">
+                  {{ getStatusLabel(selectedDonation.status) }}
+                </span>
+              </span>
+            </div>
+
+            <!-- Bénéficiaire (si disponible) -->
+            @if (selectedDonation.post?.user) {
+              <div class="detail-row">
+                <span class="detail-label">Bénéficiaire:</span>
+                <span class="detail-value">
+                  <i class="fas fa-user-check"></i>
+                  {{ selectedDonation.post.user.username || 'Inconnu' }}
+                  <span class="user-role">
+                    ({{ selectedDonation.post.user.role || 'Utilisateur' }})
+                  </span>
+                </span>
+              </div>
+            }
+          </div>
+          
+          <!-- Détails spécifiques -->
+          <div class="details-section">
+            <h3><i class="fas fa-align-left"></i> Description</h3>
+            <div class="details-content">
+              {{ selectedDonation.details }}
+            </div>
+          </div>
+          
+          <!-- Images -->
+          @if (selectedDonation.images && selectedDonation.images.length > 0) {
+            <div class="images-section">
+              <h3><i class="fas fa-images"></i> Images</h3>
+              <div class="images-grid">
+                @for (image of selectedDonation.images; track image; let i = $index) {
+                  <div class="image-item">
+                    <img [src]="image" [alt]="'Image donation ' + (i + 1)" />
+                  </div>
+                }
+              </div>
+            </div>
+          }
+          
+          <!-- Actions admin -->
+          <div class="admin-actions-section">
+            <h3><i class="fas fa-cogs"></i> Actions Administrateur</h3>
+            
+            <!-- SECTION CORRIGÉE - Un seul bloc pour les boutons -->
+            @if (!selectedAction) {
+              <div class="notification-info">
+                <div class="info-box">
+                  <i class="fas fa-bell"></i>
+                  <div class="info-content">
+                    <h4>Notifications automatiques</h4>
+                    <ul>
+                      <li><strong>Acceptation :</strong> Notification envoyée au <i class="fas fa-user text-primary"></i> donneur ET au <i class="fas fa-user-check text-success"></i> bénéficiaire</li>
+                      <li><strong>Refus :</strong> Notification envoyée uniquement au <i class="fas fa-user text-primary"></i> donneur</li>
+                      <li>Les notifications contiennent les détails de la décision</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="action-buttons">
+                <button 
+                  class="btn-accept" 
+                  (click)="prepareAccept()"
+                  [disabled]="selectedDonation.status === 'ACCEPTEE'"
+                >
+                  <i class="fas fa-check"></i> 
+                  <div class="button-content">
+                    <strong>Accepter la donation</strong>
+                    <small>Notifie le donneur et le bénéficiaire</small>
+                    <small style="display: block; margin-top: 5px; color: #666;">
+                      Statut actuel: {{ selectedDonation.status }}
+                    </small>
+                  </div>
+                </button>
+                
+                <button 
+                  class="btn-reject" 
+                  (click)="prepareReject()"
+                  [disabled]="selectedDonation.status === 'REFUSEE'"
+                >
+                  <i class="fas fa-times"></i>
+                  <div class="button-content">
+                    <strong>Refuser la donation</strong>
+                    <small>Notifie seulement le donneur</small>
+                    <small style="display: block; margin-top: 5px; color: #666;">
+                      Statut actuel: {{ selectedDonation.status }}
+                    </small>
+                  </div>
+                </button>
+              </div>
+            }
+            
+            <!-- Formulaire d'action (s'affiche quand on clique sur un bouton) -->
+            @if (selectedAction) {
+              <div class="action-form">
+                <div class="action-confirm">
+                  <!-- En-tête d'action -->
+                  <div class="action-header" [ngClass]="selectedAction === 'ACCEPTEE' ? 'accept-header' : 'reject-header'">
+                    @if (selectedAction === 'ACCEPTEE') {
+                      <i class="fas fa-check-circle"></i>
+                    }
+                    @if (selectedAction === 'REFUSEE') {
+                      <i class="fas fa-times-circle"></i>
+                    }
+                    <h4>
+                      {{ selectedAction === 'ACCEPTEE' ? 'Confirmer l\'acceptation' : 'Confirmer le refus' }}
+                    </h4>
+                  </div>
+                  
+                  <!-- Aperçu des notifications -->
+                  <div class="notification-preview">
+                    <h5><i class="fas fa-bell"></i> Aperçu des notifications</h5>
+                    <div class="preview-content">
+                      <div class="preview-to">
+                        <strong>Destinataires :</strong>
+                        @if (selectedAction === 'ACCEPTEE') {
+                          <span>
+                            <i class="fas fa-user text-primary"></i> {{ selectedDonation.donor?.username || 'Donneur' }} 
+                            <i class="fas fa-arrow-right text-muted"></i>
+                            <i class="fas fa-user-check text-success"></i> {{ selectedDonation.post?.user?.username || 'Bénéficiaire' }}
+                          </span>
+                        }
+                        @if (selectedAction === 'REFUSEE') {
+                          <span>
+                            <i class="fas fa-user text-primary"></i> {{ selectedDonation.donor?.username || 'Donneur' }} seulement
+                          </span>
+                        }
+                      </div>
+                      <div class="preview-message">
+                        <strong>Message :</strong>
+                        @if (selectedAction === 'ACCEPTEE') {
+                          <span>
+                            🎉 Votre donation de {{ getCategoryLabel(selectedDonation.categorie) }} a été acceptée !
+                          </span>
+                        }
+                        @if (selectedAction === 'REFUSEE') {
+                          <span>
+                            ℹ️ Votre donation de {{ getCategoryLabel(selectedDonation.categorie) }} a été refusée.
+                          </span>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <!-- Notes -->
+                  <div class="notes-section">
+                    <label for="adminNotes">
+                      <i class="fas fa-sticky-note"></i>
+                      {{ selectedAction === 'ACCEPTEE' ? 'Message pour le donneur (optionnel)' : 'Raison du refus (recommandé)' }}
+                    </label>
+                    <textarea 
+                      id="adminNotes"
+                      [(ngModel)]="adminNotes"
+                      rows="4"
+                      [placeholder]="selectedAction === 'ACCEPTEE' ? 
+                        'Ajoutez un message de remerciement ou des instructions...' : 
+                        'Expliquez la raison du refus (fortement recommandé)...'"
+                      class="notes-textarea"
+                      [class.required]="selectedAction === 'REFUSEE' && !adminNotes"
+                    ></textarea>
+                    @if (selectedAction === 'REFUSEE') {
+                      <div class="notes-hint">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Une explication est recommandée pour aider le donneur à comprendre la décision.
+                      </div>
+                    }
+                  </div>
+                  
+                  <!-- Boutons d'action -->
+                  <div class="action-form-buttons">
+                    <button 
+                      class="btn-cancel" 
+                      (click)="selectedAction = null"
+                      [disabled]="actionLoading"
+                    >
+                      <i class="fas fa-arrow-left"></i> Retour
+                    </button>
+                    <button 
+                      class="btn-confirm" 
+                      [ngClass]="selectedAction === 'ACCEPTEE' ? 'btn-accept' : 'btn-reject'"
+                      (click)="updateDonationStatus()"
+                      [disabled]="actionLoading"
+                    >
+                      @if (!actionLoading) {
+                        <span>
+                          <i class="fas" [ngClass]="selectedAction === 'ACCEPTEE' ? 'fa-check' : 'fa-times'"></i>
+                          {{ selectedAction === 'ACCEPTEE' ? 'Accepter et Notifier' : 'Refuser et Notifier' }}
+                        </span>
+                      }
+                      @if (actionLoading) {
+                        <span class="loading-text">
+                          <i class="fas fa-spinner fa-spin"></i> 
+                          {{ selectedAction === 'ACCEPTEE' ? 'Envoi des notifications...' : 'Envoi de la notification...' }}
+                        </span>
+                      }
+                    </button>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

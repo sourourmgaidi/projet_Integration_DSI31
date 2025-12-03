@@ -1,0 +1,181 @@
+<div class="argent-donation-container">
+  <div class="argent-header">
+    <h1>💰 Donation Financière</h1>
+    <p>Contribuez financièrement à aider ceux qui en ont besoin</p>
+  </div>
+
+  <div class="argent-card">
+    <!-- Section Informations de base -->
+    <div class="argent-section">
+      <h2 class="argent-section-title">📋 Informations générales</h2>
+      
+      <div class="argent-form-group">
+        <label for="region" class="argent-form-label">
+          Région <span class="argent-required">*</span>
+        </label>
+        <select 
+          id="region" 
+          class="argent-form-control" 
+          name="region"
+          [(ngModel)]="donationRequest.region"
+          required>
+          <option value="" disabled selected>Sélectionnez la région</option>
+          <option *ngFor="let region of regions" [value]="region">
+            {{ region }}
+          </option>
+        </select>
+      </div>
+
+      <div class="argent-form-group">
+        <label for="details" class="argent-form-label">
+          Description de l'aide <span class="argent-required">*</span>
+        </label>
+        <textarea 
+          id="details" 
+          class="argent-form-control" 
+          name="details"
+          [(ngModel)]="donationRequest.details"
+          placeholder="Décrivez comment l'argent sera utilisé ou les conditions de votre aide..."
+          rows="4"
+          required></textarea>
+        <small class="argent-text-muted">Expliquez précisément le but de votre aide financière</small>
+      </div>
+    </div>
+
+    <!-- Section Détails financiers -->
+    <div class="argent-section argent-details-section">
+      <h2 class="argent-section-title">💰 Détails financiers</h2>
+      
+      <div class="argent-grid">
+        <div class="argent-form-group">
+          <label for="montant" class="argent-form-label">
+            Montant <span class="argent-required">*</span>
+          </label>
+          <input 
+            type="number" 
+            id="montant" 
+            class="argent-form-control argent-number-input" 
+            name="montant"
+            [(ngModel)]="argentData.montant"
+            placeholder="Ex: 500"
+            min="0"
+            step="0.01"
+            required>
+        </div>
+
+        <div class="argent-form-group">
+          <label for="devise" class="argent-form-label">Devise</label>
+          <select 
+            id="devise" 
+            class="argent-form-control" 
+            name="devise"
+            [(ngModel)]="argentData.devise">
+            <option *ngFor="let devise of devises" [value]="devise">
+              {{ devise }}
+            </option>
+          </select>
+        </div>
+
+        <div class="argent-form-group">
+          <label for="frequence" class="argent-form-label">Fréquence</label>
+          <select 
+            id="frequence" 
+            class="argent-form-control" 
+            name="frequence"
+            [(ngModel)]="argentData.frequence">
+            <option value="" selected>Choisir la fréquence</option>
+            <option *ngFor="let freq of frequences" [value]="freq">
+              {{ freq }}
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <div class="argent-grid">
+        <div class="argent-form-group">
+          <label for="methodePaiement" class="argent-form-label">Méthode de paiement</label>
+          <select 
+            id="methodePaiement" 
+            class="argent-form-control" 
+            name="methodePaiement"
+            [(ngModel)]="argentData.methodePaiement">
+            <option value="" selected>Choisir la méthode</option>
+            <option *ngFor="let methode of methodesPaiement" [value]="methode">
+              {{ methode }}
+            </option>
+          </select>
+        </div>
+
+        <div class="argent-form-group">
+          <label for="destination" class="argent-form-label">Destination prévue</label>
+          <select 
+            id="destination" 
+            class="argent-form-control" 
+            name="destination"
+            [(ngModel)]="argentData.destination">
+            <option value="" selected>Choisir la destination</option>
+            <option *ngFor="let dest of destinations" [value]="dest">
+              {{ dest }}
+            </option>
+          </select>
+        </div>
+
+        <div class="argent-form-group">
+          <label class="argent-form-label">Confidentialité</label>
+          <div class="argent-anonymat-container">
+            <label class="argent-anonymat-option">
+              <input 
+                type="checkbox" 
+                name="anonymat"
+                [(ngModel)]="argentData.anonymat"
+                class="argent-anonymat-checkbox">
+              <span class="argent-anonymat-icon">🕶️</span>
+              <span class="argent-anonymat-label">Don anonyme</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Informations importantes -->
+    <div class="argent-section">
+      <div class="argent-important-note">
+        <h3 class="argent-note-title">⚠️ Sécurité et transparence</h3>
+        <ul class="argent-note-list">
+          <li>Utilisez des méthodes de paiement sécurisées et traçables</li>
+          <li>Évitez les transactions en espèces dans des lieux non sécurisés</li>
+          <li>Demandez des reçus ou justificatifs si possible</li>
+          <li>Signalez toute demande suspecte aux autorités</li>
+          <li>Pour votre sécurité, ne divulguez pas vos informations bancaires complètes</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Boutons d'action -->
+    <div class="argent-button-group">
+      <button 
+        type="button" 
+        class="argent-btn argent-btn-secondary"
+        (click)="resetForm()">
+        ↺ Réinitialiser
+      </button>
+      
+      <button 
+        type="button" 
+        class="argent-btn argent-btn-primary"
+        (click)="submitDonation()"
+        [disabled]="isSubmitting || !donationRequest.region || !donationRequest.details || !argentData.montant">
+        <span *ngIf="!isSubmitting">💰 Faire ce don</span>
+        <span *ngIf="isSubmitting">
+          <span class="argent-spinner"></span> Publication...
+        </span>
+      </button>
+    </div>
+
+    <!-- Message d'état -->
+    <div *ngIf="isSubmitting" class="argent-loading-state">
+      <div class="argent-spinner"></div>
+      <span>Publication de votre don financier en cours...</span>
+    </div>
+  </div>
+</div>

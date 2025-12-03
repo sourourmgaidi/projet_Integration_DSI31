@@ -3,6 +3,7 @@ import { HttpClient, HttpParams, HttpHeaders } from '@angular/common/http';
 import { Observable, throwError, tap } from 'rxjs'; // AJOUT de tap ici
 import { Router } from '@angular/router';
 
+
 @Injectable({
   providedIn: 'root',
 })

@@ -1,0 +1,140 @@
+<div class="nourriture-donation-container">
+  <div class="nourriture-header">
+    <h1>🍎 Donation de Nourriture</h1>
+    <p>Partagez des denrées alimentaires avec ceux qui en ont besoin</p>
+  </div>
+
+  <div class="nourriture-card">
+    <!-- Section Informations de base -->
+    <div class="nourriture-section">
+      <h2 class="nourriture-section-title">📋 Informations générales</h2>
+      
+      <div class="nourriture-form-group">
+        <label for="region" class="nourriture-form-label">
+          Région <span class="nourriture-required">*</span>
+        </label>
+        <select 
+          id="region" 
+          class="nourriture-form-control" 
+          [(ngModel)]="donationRequest.region"
+          required
+        >
+          <option value="" disabled selected>Sélectionnez votre région</option>
+          <option *ngFor="let region of regions" [value]="region">
+            {{ region }}
+          </option>
+        </select>
+      </div>
+
+      <div class="nourriture-form-group">
+        <label for="typeNourriture" class="nourriture-form-label">Type de nourriture</label>
+        <select 
+          id="typeNourriture" 
+          class="nourriture-form-control" 
+          [(ngModel)]="nourritureDetails.typeNourriture"
+        >
+          <option value="" selected>Type de nourriture (optionnel)</option>
+          <option *ngFor="let type of typesNourriture" [value]="type">
+            {{ type }}
+          </option>
+        </select>
+      </div>
+
+      <div class="nourriture-form-group">
+        <label for="details" class="nourriture-form-label">
+          Description détaillée <span class="nourriture-required">*</span>
+        </label>
+        <textarea 
+          id="details" 
+          class="nourriture-form-control" 
+          [(ngModel)]="donationRequest.details"
+          placeholder="Décrivez les aliments que vous proposez (état, marque, conditionnement, etc.)"
+          rows="4"
+          required
+        ></textarea>
+        <small class="nourriture-text-muted">Décrivez précisément ce que vous donnez</small>
+      </div>
+    </div>
+
+    <!-- Section Détails nourriture -->
+    <div class="nourriture-section nourriture-details-section">
+      <h2 class="nourriture-section-title">🍎 Détails supplémentaires</h2>
+      
+      <div class="nourriture-grid">
+        <div class="nourriture-form-group">
+          <label for="quantite" class="nourriture-form-label">Quantité</label>
+          <input 
+            type="text" 
+            id="quantite" 
+            class="nourriture-form-control" 
+            [(ngModel)]="nourritureDetails.quantite"
+            placeholder="Ex: 5kg, 10 boîtes, 3 cartons"
+          >
+        </div>
+
+        <div class="nourriture-form-group">
+          <label for="datePeremption" class="nourriture-form-label">Date de péremption</label>
+          <input 
+            type="date" 
+            id="datePeremption" 
+            class="nourriture-form-control" 
+            [(ngModel)]="nourritureDetails.datePeremption"
+          >
+        </div>
+
+        <div class="nourriture-form-group">
+          <label for="conditionnement" class="nourriture-form-label">Conditionnement</label>
+          <input 
+            type="text" 
+            id="conditionnement" 
+            class="nourriture-form-control" 
+            [(ngModel)]="nourritureDetails.conditionnement"
+            placeholder="Ex: Emballé sous vide, En conserve, Frais, Surgelé"
+          >
+        </div>
+      </div>
+    </div>
+
+    <!-- Informations importantes -->
+    <div class="nourriture-section">
+      <div class="nourriture-important-note">
+        <h3 style="margin-top: 0; color: #5d4037;">⚠️ Informations importantes</h3>
+        <ul style="margin-bottom: 0;">
+          <li>Assurez-vous que la nourriture est encore consommable</li>
+          <li>Vérifiez les dates de péremption avant de donner</li>
+          <li>Emballage intact et propre requis</li>
+          <li>Pour la sécurité, organisez les échanges dans des lieux publics</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Boutons d'action -->
+    <div class="nourriture-button-group">
+      <button 
+        type="button" 
+        class="nourriture-btn nourriture-btn-secondary"
+        (click)="resetForm()"
+      >
+        ↺ Réinitialiser
+      </button>
+      
+      <button 
+        type="button" 
+        class="nourriture-btn nourriture-btn-primary"
+        (click)="submitDonation()"
+        [disabled]="isSubmitting || !donationRequest.region || !donationRequest.details"
+      >
+        <span *ngIf="!isSubmitting">🍎 Publier la donation</span>
+        <span *ngIf="isSubmitting">
+          <span class="nourriture-spinner"></span> Publication...
+        </span>
+      </button>
+    </div>
+
+    <!-- Message d'état -->
+    <div *ngIf="isSubmitting" class="nourriture-loading-state">
+      <div class="nourriture-spinner"></div>
+      <span>Publication de votre donation en cours...</span>
+    </div>
+  </div>
+</div>

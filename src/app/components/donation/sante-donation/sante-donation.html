@@ -1,0 +1,185 @@
+<!-- src/app/components/donation/sante-donation/sante-donation.html -->
+<div class="sante-donation-container">
+  <div class="sante-header">
+    <h1>🏥 Donation de Santé</h1>
+    <p>Offrez une aide médicale à ceux qui en ont besoin</p>
+  </div>
+
+  <div class="sante-card">
+    <!-- Section Informations de base -->
+    <div class="sante-section">
+      <h2 class="sante-section-title">📋 Informations générales</h2>
+      
+      <div class="sante-form-group">
+        <label for="region" class="sante-form-label">
+          Région <span class="sante-required">*</span>
+        </label>
+        <select 
+          id="region" 
+          class="sante-form-control" 
+          name="region"
+          [(ngModel)]="donationRequest.region"
+          required>
+          <option value="" disabled selected>Sélectionnez la région</option>
+          <option *ngFor="let region of regions" [value]="region">
+            {{ region }}
+          </option>
+        </select>
+      </div>
+
+      <div class="sante-form-group">
+        <label for="typeAide" class="sante-form-label">Type d'aide médicale</label>
+        <select 
+          id="typeAide" 
+          class="sante-form-control" 
+          name="typeAide"
+          [(ngModel)]="santeData.typeAide">
+          <option value="" selected>Type d'aide (optionnel)</option>
+          <option *ngFor="let type of typesAide" [value]="type">
+            {{ type }}
+          </option>
+        </select>
+      </div>
+
+      <div class="sante-form-group">
+        <label for="details" class="sante-form-label">
+          Description <span class="sante-required">*</span>
+        </label>
+        <textarea 
+          id="details" 
+          class="sante-form-control" 
+          name="details"
+          [(ngModel)]="donationRequest.details"
+          placeholder="Décrivez l'aide médicale que vous proposez (consultation, traitement, équipement, etc.)"
+          rows="4"
+          required></textarea>
+        <small class="sante-text-muted">Décrivez précisément ce que vous pouvez offrir</small>
+      </div>
+    </div>
+
+    <!-- Section Détails médicaux -->
+    <div class="sante-section">
+      <h2 class="sante-section-title">🩺 Détails médicaux</h2>
+      
+      <div class="sante-grid">
+        <div class="sante-form-group">
+          <label for="specialite" class="sante-form-label">Spécialité</label>
+          <select 
+            id="specialite" 
+            class="sante-form-control" 
+            name="specialite"
+            [(ngModel)]="santeData.specialite">
+            <option value="" selected>Spécialité (optionnel)</option>
+            <option *ngFor="let spec of specialites" [value]="spec">
+              {{ spec }}
+            </option>
+          </select>
+        </div>
+
+        <div class="sante-form-group">
+          <label for="urgence" class="sante-form-label">Niveau d'urgence</label>
+          <select 
+            id="urgence" 
+            class="sante-form-control" 
+            name="urgence"
+            [(ngModel)]="santeData.urgence">
+            <option value="" selected>Urgence (optionnel)</option>
+            <option *ngFor="let urg of urgences" [value]="urg">
+              {{ urg }}
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sante-grid">
+        <div class="sante-form-group">
+          <label for="dureeTraitement" class="sante-form-label">Durée du traitement</label>
+          <input 
+            type="text" 
+            id="dureeTraitement" 
+            class="sante-form-control" 
+            name="dureeTraitement"
+            [(ngModel)]="santeData.dureeTraitement"
+            placeholder="Ex: 3 mois, 6 séances">
+        </div>
+
+        <div class="sante-form-group">
+          <label for="budgetEstime" class="sante-form-label">Budget estimé (DT)</label>
+          <input 
+            type="number" 
+            id="budgetEstime" 
+            class="sante-form-control sante-number-input" 
+            name="budgetEstime"
+            [(ngModel)]="santeData.budgetEstime"
+            placeholder="Ex: 500"
+            min="0">
+        </div>
+      </div>
+
+      <div class="sante-form-group">
+        <label for="hopitalPrefere" class="sante-form-label">Hôpital/Clinique préféré</label>
+        <input 
+          type="text" 
+          id="hopitalPrefere" 
+          class="sante-form-control" 
+          name="hopitalPrefere"
+          [(ngModel)]="santeData.hopitalPrefere"
+          placeholder="Ex: Hôpital La Rabta, Clinique les Berges">
+        <small class="sante-text-muted">Si vous avez une préférence d'établissement</small>
+      </div>
+    </div>
+
+    <!-- Section Informations importantes -->
+    <div class="sante-section">
+      <div class="sante-important-note">
+        <h3 class="sante-note-title">📋 Informations importantes</h3>
+        <ul class="sante-note-list">
+          <li>Respectez la confidentialité des informations médicales</li>
+          <li>N'envoyez que les informations nécessaires</li>
+          <li>Assurez-vous que les informations sont claires et précises</li>
+          <li>Vérifiez la disponibilité des rendez-vous si nécessaire</li>
+          <li>Pour les médicaments, privilégiez les génériques lorsque possible</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Note sur les images (optionnel pour plus tard) -->
+    <div class="sante-section">
+      <div class="sante-important-note" style="background: #e0f2fe; border-color: #3b82f6;">
+        <h3 class="sante-note-title" style="color: #1e40af;">ℹ️ Fonctionnalité images</h3>
+        <p style="color: #1e40af; margin: 0;">
+          <strong>Actuellement désactivée :</strong> La fonctionnalité d'upload d'images/documents 
+          est temporairement désactivée pour assurer le bon fonctionnement des donations. 
+          Elle sera réactivée dans une prochaine mise à jour.
+        </p>
+      </div>
+    </div>
+
+    <!-- Boutons d'action -->
+    <div class="sante-button-group">
+      <button 
+        type="button" 
+        class="sante-btn sante-btn-secondary"
+        (click)="resetForm()">
+        ↺ Réinitialiser
+      </button>
+      
+      <button 
+        type="button" 
+        class="sante-btn sante-btn-primary"
+        (click)="submitDonation()"
+        [disabled]="isSubmitting || !donationRequest.region || !donationRequest.details">
+        <span *ngIf="!isSubmitting">🏥 Proposer cette aide médicale</span>
+        <span *ngIf="isSubmitting">
+          <span class="sante-spinner"></span> Publication...
+        </span>
+      </button>
+    </div>
+
+    <!-- Message d'état -->
+    <div *ngIf="isSubmitting" class="sante-loading-state">
+      <div class="sante-spinner"></div>
+      <span>Publication de votre offre médicale en cours...</span>
+    </div>
+  </div>
+</div>

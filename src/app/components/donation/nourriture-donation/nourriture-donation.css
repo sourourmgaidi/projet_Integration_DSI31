@@ -1,0 +1,365 @@
+/* src/app/components/donation/nourriture-donation/nourriture-donation.css */
+
+/* Container principal */
+.nourriture-donation-container {
+  max-width: 800px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+/* En-tête avec fond spécial */
+.nourriture-header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+  padding: 2rem;
+  background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+  border-radius: 12px;
+  border: 1px solid #a5d6a7;
+  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.1);
+}
+
+.nourriture-header h1 {
+  color: #2e7d32;
+  font-size: 2.2rem;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.nourriture-header p {
+  color: #455a64;
+  font-size: 1.1rem;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Carte principale */
+.nourriture-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  padding: 2rem;
+  margin-bottom: 2rem;
+  border: 1px solid #e0e0e0;
+}
+
+/* Sections du formulaire */
+.nourriture-section {
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #eee;
+}
+
+.nourriture-section:last-child {
+  border-bottom: none;
+}
+
+.nourriture-section-title {
+  color: #2e7d32;
+  font-size: 1.4rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #2e7d32;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Section détails spéciale */
+.nourriture-details-section {
+  background: linear-gradient(135deg, #f1f8e9 0%, #dcedc8 100%);
+  border: 2px solid #c5e1a5;
+  border-radius: 10px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Groupes de formulaire */
+.nourriture-form-group {
+  margin-bottom: 1.5rem;
+}
+
+.nourriture-form-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: #263238;
+  font-weight: 500;
+}
+
+.nourriture-required {
+  color: #d32f2f;
+}
+
+.nourriture-form-control {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid #bdbdbd;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: all 0.3s;
+  background: white;
+}
+
+.nourriture-form-control:focus {
+  outline: none;
+  border-color: #2e7d32;
+  box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.2);
+}
+
+select.nourriture-form-control {
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232e7d32' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 1em;
+  padding-right: 2.5rem;
+}
+
+/* Grid pour formulaire */
+.nourriture-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+@media (max-width: 768px) {
+  .nourriture-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Section upload */
+.nourriture-upload-section {
+  background: #f8f9fa;
+  border-radius: 10px;
+  padding: 1.5rem;
+  border: 2px dashed #bdbdbd;
+  transition: all 0.3s;
+  text-align: center;
+}
+
+.nourriture-upload-section:hover {
+  border-color: #2e7d32;
+  background: #f1f8e9;
+}
+
+.nourriture-upload-label {
+  display: block;
+  cursor: pointer;
+  padding: 1.5rem;
+}
+
+.nourriture-upload-icon {
+  font-size: 3rem;
+  color: #2e7d32;
+  margin-bottom: 1rem;
+}
+
+.nourriture-upload-text {
+  font-size: 1.1rem;
+  color: #455a64;
+  margin-bottom: 0.5rem;
+}
+
+.nourriture-upload-hint {
+  font-size: 0.9rem;
+  color: #78909c;
+}
+
+.nourriture-file-input {
+  display: none;
+}
+
+/* Prévisualisation des images */
+.nourriture-image-previews {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.nourriture-image-preview {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  border: 2px solid #e0e0e0;
+}
+
+.nourriture-image-preview:hover {
+  border-color: #2e7d32;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+}
+
+.nourriture-preview-img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  display: block;
+}
+
+.nourriture-remove-btn {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  background: #d32f2f;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.9;
+  transition: all 0.2s;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.nourriture-remove-btn:hover {
+  opacity: 1;
+  transform: scale(1.1);
+  background: #b71c1c;
+}
+
+/* Boutons */
+.nourriture-button-group {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+.nourriture-btn {
+  padding: 0.8rem 2rem;
+  border: none;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 150px;
+}
+
+.nourriture-btn-primary {
+  background: linear-gradient(135deg, #2e7d32, #1b5e20);
+  color: white;
+}
+
+.nourriture-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #1b5e20, #0d4212);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+}
+
+.nourriture-btn-secondary {
+  background: #78909c;
+  color: white;
+}
+
+.nourriture-btn-secondary:hover {
+  background: #607d8b;
+  transform: translateY(-2px);
+}
+
+.nourriture-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* Spinner */
+.nourriture-spinner {
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: white;
+  animation: nourriture-spin 1s ease-in-out infinite;
+}
+
+@keyframes nourriture-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* État de chargement */
+.nourriture-loading-state {
+  background: #e8f5e9;
+  color: #2e7d32;
+  padding: 1rem;
+  border-radius: 8px;
+  border-left: 4px solid #2e7d32;
+  margin-top: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Messages d'erreur */
+.nourriture-error {
+  background: #ffebee;
+  color: #c62828;
+  padding: 1rem;
+  border-radius: 8px;
+  border-left: 4px solid #d32f2f;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Text helpers */
+.nourriture-text-muted {
+  color: #78909c;
+  font-size: 0.9rem;
+  display: block;
+  margin-top: 0.25rem;
+}
+
+/* Note importante */
+.nourriture-important-note {
+  background: #fff8e1;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-top: 1.5rem;
+  border-left: 4px solid #ffb300;
+  color: #5d4037;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .nourriture-card {
+    padding: 1.5rem;
+  }
+  
+  .nourriture-button-group {
+    flex-direction: column;
+  }
+  
+  .nourriture-btn {
+    width: 100%;
+  }
+  
+  .nourriture-image-previews {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+}
+
+/* Input date personnalisé */
+input[type="date"].nourriture-form-control {
+  font-family: inherit;
+}
+
+/* Placeholder styling */
+.nourriture-form-control::placeholder {
+  color: #9e9e9e;
+}

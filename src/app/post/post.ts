@@ -1,8 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { RouterModule, Router } from '@angular/router';
 import { PostService, Post, Comment, LikeResponse } from '../services/post';
+import { KeycloakService } from '../services/keycloak'; // Importez KeycloakService
 
 @Component({
   selector: 'app-post',
@@ -27,7 +28,12 @@ export class PostComponent implements OnInit {
   loadingComments: Record<string, boolean> = {};
   addingComment: Record<string, boolean> = {};
 
-  constructor(private postService: PostService) {}
+  // ✅ CORRECTION : Rendre le service public pour l'utiliser dans le template
+  constructor(
+    private postService: PostService,
+    private router: Router,
+    public keycloakService: KeycloakService // Changez 'private' en 'public'
+  ) {}
 
   ngOnInit(): void {
     this.loadPosts();
@@ -63,8 +69,130 @@ export class PostComponent implements OnInit {
     return this.postService.getTypeDisplayName(type);
   }
 
+  // ✅ CORRECTION : Méthode pour obtenir la route de donation selon le type
   getDonateLink(type: string | null | undefined): string {
-    return this.postService.getDonateLink(type);
+    if (!type) return '/donation';
+    
+    const donationRoutes: { [key: string]: string } = {
+      'NOURRITURE': '/donation/nourriture',
+      'VETEMENT': '/donation/vetements', 
+      'ARGENT': '/donation/argent',
+      'LOGEMENT': '/donation/logement',
+      'EDUCATION': '/donation/education',
+      'SANTE': '/donation/sante'
+    };
+    
+    return donationRoutes[type] || '/donation';
+  }
+
+  // ✅ NOUVELLE MÉTHODE : Retourne juste le nom de la route (sans '/donation/')
+  getDonationRoute(type: string | null | undefined): string {
+    if (!type) return 'donation';
+    
+    const donationRoutes: { [key: string]: string } = {
+      'NOURRITURE': 'nourriture',
+      'VETEMENT': 'vetements', 
+      'ARGENT': 'argent',
+      'LOGEMENT': 'logement',
+      'EDUCATION': 'education',
+      'SANTE': 'sante'
+    };
+    
+    return donationRoutes[type] || 'donation';
+  }
+
+  // ✅ MÉTHODE : Vérifie si l'utilisateur peut faire un don
+  canMakeDonation(): boolean {
+    if (!this.keycloakService) return false;
+    return this.keycloakService.hasDonateurRole() || 
+           this.keycloakService.hasAssociationRole();
+  }
+
+  // ✅ MÉTHODE : Navigation vers donation avec vérification d'authentification
+  navigateToDonation(post: Post): void {
+    console.log('=== NAVIGATION VERS DONATION ===');
+    
+    // 1. Vérifier si l'utilisateur est connecté
+    if (!this.keycloakService.isLoggedIn()) {
+      console.log('❌ Utilisateur non connecté');
+      
+      const confirmLogin = confirm('Vous devez être connecté pour faire un don. Voulez-vous vous connecter ?');
+      
+      if (confirmLogin) {
+        this.router.navigate(['/login'], {
+          queryParams: { 
+            returnUrl: `/donation/${this.getDonationRoute(post.typeDemande)}/${post.id}` 
+          }
+        });
+      }
+      return;
+    }
+
+    // 2. Vérifier les rôles autorisés
+    if (!this.canMakeDonation()) {
+      console.log('❌ Rôle non autorisé');
+      console.log('- Rôles actuels:', this.keycloakService.getRoles());
+      
+      alert('❌ Seuls les DONNATEURS et ASSOCIATIONS peuvent faire un don.\n\n' +
+            'Votre rôle actuel: ' + 
+            (this.keycloakService.getRoles().join(', ') || 'Aucun rôle'));
+      
+      const goToProfile = confirm('Voulez-vous accéder à votre profil ?');
+      if (goToProfile) {
+        this.router.navigate(['/profile']);
+      }
+      return;
+    }
+
+    // 3. Naviguer vers la page de donation
+    console.log('✅ Navigation autorisée');
+    console.log('- Post ID:', post.id);
+    console.log('- Type:', post.typeDemande);
+    console.log('- Route:', this.getDonationRoute(post.typeDemande));
+    
+    this.router.navigate(['/donation', this.getDonationRoute(post.typeDemande), post.id], {
+      state: { 
+        postId: post.id,
+        postType: post.typeDemande,
+        postContent: post.contenu
+      }
+    });
+  }
+
+  // ✅ MÉTHODE : Info sur les rôles (pour le tooltip)
+  getUserRoleInfo(): string {
+    if (!this.keycloakService) {
+      return 'Service d\'authentification non disponible';
+    }
+    
+    if (!this.keycloakService.isLoggedIn()) {
+      return 'Connectez-vous pour faire un don';
+    }
+    
+    const roles = this.keycloakService.getRoles();
+    const canDonate = this.canMakeDonation();
+    
+    if (canDonate) {
+      return `✅ Vous pouvez faire un don (Rôles: ${roles.join(', ')})`;
+    } else {
+      return `❌ Rôles nécessaires: DONNATEUR ou ASSOCIATION (Vos rôles: ${roles.join(', ') || 'Aucun'})`;
+    }
+  }
+
+  // ✅ MÉTHODE : Pour debug
+  debugAuth(): void {
+    console.log('=== DEBUG AUTH ===');
+    console.log('Service disponible:', !!this.keycloakService);
+    
+    if (this.keycloakService) {
+      console.log('Connecté:', this.keycloakService.isLoggedIn());
+      console.log('Token présent:', !!this.keycloakService.getToken());
+      console.log('Rôles:', this.keycloakService.getRoles());
+      console.log('Est DONNATEUR:', this.keycloakService.hasDonateurRole());
+      console.log('Est ASSOCIATION:', this.keycloakService.hasAssociationRole());
+      console.log('Peut faire un don:', this.canMakeDonation());
+    }
+    console.log('=== FIN DEBUG ===');
   }
 
   getTypeColor(type: string): string {
@@ -72,7 +200,6 @@ export class PostComponent implements OnInit {
   }
 
   // -------------------- Gestion des Images --------------------
-  // ✅ AJOUT: Méthode pour ouvrir l'image en plein écran
   openImage(imageUrl: string): void {
     if (!imageUrl) {
       console.warn('URL d\'image invalide');
@@ -83,12 +210,10 @@ export class PostComponent implements OnInit {
       window.open(imageUrl, '_blank', 'noopener,noreferrer');
     } catch (error) {
       console.error('Erreur lors de l\'ouverture de l\'image:', error);
-      // Fallback: ouvrir dans la même fenêtre
       window.location.href = imageUrl;
     }
   }
 
-  // ✅ AJOUT: Gérer les erreurs de chargement d'images
   handleImageError(event: any): void {
     console.warn('Erreur de chargement de l\'image', event);
     event.target.style.display = 'none';

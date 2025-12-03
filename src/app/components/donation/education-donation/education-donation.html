@@ -1,0 +1,184 @@
+<div class="education-donation-container">
+  <div class="education-header">
+    <h1>📚 Donation Éducative</h1>
+    <p>Aidez à l'éducation et au développement des compétences</p>
+  </div>
+
+  <div class="education-card">
+    <!-- Section Informations de base -->
+    <div class="education-section">
+      <h2 class="education-section-title">📋 Informations générales</h2>
+      
+      <div class="education-form-group">
+        <label for="region" class="education-form-label">
+          Région <span class="education-required">*</span>
+        </label>
+        <select 
+          id="region" 
+          class="education-form-control" 
+          name="region"
+          [(ngModel)]="donationRequest.region"
+          required>
+          <option value="" disabled selected>Sélectionnez la région</option>
+          <option *ngFor="let region of regions" [value]="region">
+            {{ region }}
+          </option>
+        </select>
+      </div>
+
+      <div class="education-form-group">
+        <label for="typeAide" class="education-form-label">Type d'aide</label>
+        <select 
+          id="typeAide" 
+          class="education-form-control" 
+          name="typeAide"
+          [(ngModel)]="educationData.typeAide">
+          <option value="" selected>Choisir le type d'aide (optionnel)</option>
+          <option *ngFor="let type of typesAide" [value]="type">
+            {{ type }}
+          </option>
+        </select>
+      </div>
+
+      <div class="education-form-group">
+        <label for="details" class="education-form-label">
+          Description <span class="education-required">*</span>
+        </label>
+        <textarea 
+          id="details" 
+          class="education-form-control" 
+          name="details"
+          [(ngModel)]="donationRequest.details"
+          placeholder="Décrivez votre offre éducative (matériel proposé, compétences enseignées, conditions, etc.)"
+          rows="4"
+          required></textarea>
+        <small class="education-text-muted">Décrivez précisément ce que vous proposez</small>
+      </div>
+    </div>
+
+    <!-- Section Détails éducatifs -->
+    <div class="education-section education-details-section">
+      <h2 class="education-section-title">🎓 Détails éducatifs</h2>
+      
+      <div class="education-grid">
+        <div class="education-form-group">
+          <label for="niveau" class="education-form-label">Niveau scolaire</label>
+          <select 
+            id="niveau" 
+            class="education-form-control" 
+            name="niveau"
+            [(ngModel)]="educationData.niveau">
+            <option value="" selected>Niveau (optionnel)</option>
+            <option *ngFor="let niveau of niveaux" [value]="niveau">
+              {{ niveau }}
+            </option>
+          </select>
+        </div>
+
+        <div class="education-form-group">
+          <label for="matiere" class="education-form-label">Matière</label>
+          <select 
+            id="matiere" 
+            class="education-form-control" 
+            name="matiere"
+            [(ngModel)]="educationData.matiere">
+            <option value="" selected>Matière (optionnel)</option>
+            <option *ngFor="let matiere of matieres" [value]="matiere">
+              {{ matiere }}
+            </option>
+          </select>
+        </div>
+
+        <div class="education-form-group">
+          <label for="frequence" class="education-form-label">Fréquence</label>
+          <select 
+            id="frequence" 
+            class="education-form-control" 
+            name="frequence"
+            [(ngModel)]="educationData.frequence">
+            <option value="" selected>Fréquence (optionnel)</option>
+            <option *ngFor="let freq of frequences" [value]="freq">
+              {{ freq }}
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <div class="education-grid">
+        <div class="education-form-group">
+          <label for="duree" class="education-form-label">Durée estimée</label>
+          <input 
+            type="text" 
+            id="duree" 
+            class="education-form-control" 
+            name="duree"
+            [(ngModel)]="educationData.duree"
+            placeholder="Ex: 2h/semaine, 1 mois, etc.">
+        </div>
+
+        <div class="education-form-group">
+          <label for="budget" class="education-form-label">Budget estimé (DT)</label>
+          <input 
+            type="number" 
+            id="budget" 
+            class="education-form-control" 
+            name="budget"
+            [(ngModel)]="educationData.budget"
+            placeholder="Ex: 100"
+            min="0">
+        </div>
+
+        <div class="education-form-group">
+          <label for="publicCible" class="education-form-label">Public cible</label>
+          <input 
+            type="text" 
+            id="publicCible" 
+            class="education-form-control" 
+            name="publicCible"
+            [(ngModel)]="educationData.publicCible"
+            placeholder="Ex: Élèves du primaire, Étudiants, etc.">
+        </div>
+      </div>
+    </div>
+
+    <!-- Informations importantes -->
+    <div class="education-section">
+      <div class="education-important-note">
+        <h3 class="education-note-title">⚠️ Informations importantes</h3>
+        <ul class="education-note-list">
+          <li>Assurez-vous que le matériel éducatif est en bon état et complet</li>
+          <li>Pour les cours, précisez vos qualifications et expérience</li>
+          <li>Pour la sécurité, organisez les rencontres dans des lieux publics</li>
+          <li>Respectez l'âge et le niveau des bénéficiaires</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Boutons d'action -->
+    <div class="education-button-group">
+      <button 
+        type="button" 
+        class="education-btn education-btn-secondary"
+        (click)="resetForm()">
+        ↺ Réinitialiser
+      </button>
+      
+      <button 
+        type="button" 
+        class="education-btn education-btn-primary"
+        (click)="submitDonation()"
+        [disabled]="isSubmitting || !donationRequest.region || !donationRequest.details">
+        <span *ngIf="!isSubmitting">📚 Proposer cette aide éducative</span>
+        <span *ngIf="isSubmitting">
+          <span class="education-spinner"></span> Publication...
+        </span>
+      </button>
+    </div>
+
+    <!-- Message d'état -->
+    <div *ngIf="isSubmitting" class="education-loading-state">
+      <div class="education-spinner"></div>
+      <span>Publication de votre offre éducative en cours...</span>
+    </div>
+  </div>
+</div>

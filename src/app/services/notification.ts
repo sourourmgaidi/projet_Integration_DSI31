@@ -37,4 +37,8 @@ export class NotificationService {
   deleteAllNotifications(userId: string): Observable<any> {
     return this.http.delete(`${this.baseUrl}/user/${userId}/toutes`);
   }
+  // Ajoutez cette méthode à votre NotificationService
+createNotification(notificationData: any): Observable<Notification> {
+  return this.http.post<Notification>(this.baseUrl, notificationData);
+}
 }

@@ -1,0 +1,209 @@
+<div class="logement-donation-container">
+  <div class="logement-header">
+    <h1>🏠 Donation de Logement</h1>
+    <p>Offrez un hébergement temporaire à ceux dans le besoin</p>
+  </div>
+
+  <div class="logement-card">
+    <!-- Section Informations de base -->
+    <div class="logement-section">
+      <h2 class="logement-section-title">📋 Informations générales</h2>
+      
+      <div class="logement-form-group">
+        <label for="region" class="logement-form-label">
+          Région <span class="logement-required">*</span>
+        </label>
+        <select 
+          id="region" 
+          class="logement-form-control" 
+          name="region"
+          [(ngModel)]="donationRequest.region"
+          required>
+          <option value="" disabled selected>Sélectionnez la région</option>
+          <option *ngFor="let region of regions" [value]="region">
+            {{ region }}
+          </option>
+        </select>
+      </div>
+
+      <div class="logement-form-group">
+        <label for="typeLogement" class="logement-form-label">Type de logement</label>
+        <select 
+          id="typeLogement" 
+          class="logement-form-control" 
+          name="typeLogement"
+          [(ngModel)]="logementData.typeLogement">
+          <option value="" selected>Choisir le type (optionnel)</option>
+          <option *ngFor="let type of typesLogement" [value]="type">
+            {{ type }}
+          </option>
+        </select>
+      </div>
+
+      <div class="logement-form-group">
+        <label for="details" class="logement-form-label">
+          Description <span class="logement-required">*</span>
+        </label>
+        <textarea 
+          id="details" 
+          class="logement-form-control" 
+          name="details"
+          [(ngModel)]="donationRequest.details"
+          placeholder="Décrivez le logement (environnement, commodités, accès, quartier, ambiance...)"
+          rows="4"
+          required></textarea>
+        <small class="logement-text-muted">Décrivez brièvement les avantages et l'environnement du logement</small>
+      </div>
+    </div>
+
+    <!-- Section Caractéristiques du logement -->
+    <div class="logement-section logement-details-section">
+      <h2 class="logement-section-title">🏡 Caractéristiques du logement</h2>
+      
+      <div class="logement-grid">
+        <div class="logement-form-group">
+          <label for="superficie" class="logement-form-label">Superficie (m²)</label>
+          <input 
+            type="number" 
+            id="superficie" 
+            class="logement-form-control logement-number-input" 
+            name="superficie"
+            [(ngModel)]="logementData.superficie"
+            placeholder="Ex: 60"
+            min="0">
+        </div>
+
+        <div class="logement-form-group">
+          <label for="nombrePieces" class="logement-form-label">Nombre de pièces</label>
+          <input 
+            type="number" 
+            id="nombrePieces" 
+            class="logement-form-control logement-number-input" 
+            name="nombrePieces"
+            [(ngModel)]="logementData.nombrePieces"
+            placeholder="Ex: 3"
+            min="1">
+        </div>
+
+        <div class="logement-form-group">
+          <label for="dureeDisponibilite" class="logement-form-label">Durée de disponibilité</label>
+          <select 
+            id="dureeDisponibilite" 
+            class="logement-form-control" 
+            name="dureeDisponibilite"
+            [(ngModel)]="logementData.dureeDisponibilite">
+            <option value="" selected>Durée (optionnel)</option>
+            <option *ngFor="let duree of durees" [value]="duree">
+              {{ duree }}
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <div class="logement-form-group">
+        <label for="adresse" class="logement-form-label">Adresse approximative</label>
+        <input 
+          type="text" 
+          id="adresse" 
+          class="logement-form-control logement-adresse-input" 
+          name="adresse"
+          [(ngModel)]="logementData.adresse"
+          placeholder="Quartier, rue ou point de repère (précision modérée)">
+        <small class="logement-text-muted">Pour des raisons de sécurité, ne donnez pas l'adresse exacte publiquement</small>
+      </div>
+
+      <div class="logement-form-group">
+        <label for="etage" class="logement-form-label">Étage</label>
+        <input 
+          type="text" 
+          id="etage" 
+          class="logement-form-control" 
+          name="etage"
+          [(ngModel)]="logementData.etage"
+          placeholder="Ex: RDC, 2ème étage, etc.">
+      </div>
+
+      <div class="logement-form-group">
+        <label class="logement-form-label">Équipements inclus</label>
+        <div class="logement-equipements-container">
+          <label *ngFor="let equip of equipementsList" class="logement-equipement-option">
+            <input 
+              type="radio" 
+              name="equipements"
+              [value]="equip"
+              [(ngModel)]="logementData.equipements"
+              [id]="'equip_' + equip"
+              class="logement-equipement-checkbox">
+            <span class="logement-equipement-label">{{ equip }}</span>
+          </label>
+        </div>
+        <small class="logement-text-muted">Sélectionnez l'équipement principal du logement</small>
+      </div>
+
+      <div class="logement-form-group">
+        <label class="logement-form-label">Services disponibles</label>
+        <div class="logement-services-container">
+          <label class="logement-service-toggle">
+            <input 
+              type="checkbox" 
+              name="ascenseur"
+              [(ngModel)]="logementData.ascenseur"
+              class="logement-service-checkbox">
+            <span class="logement-service-icon">🔼</span>
+            <span class="logement-service-label">Ascenseur</span>
+          </label>
+          
+          <label class="logement-service-toggle">
+            <input 
+              type="checkbox" 
+              name="parking"
+              [(ngModel)]="logementData.parking"
+              class="logement-service-checkbox">
+            <span class="logement-service-icon">🅿️</span>
+            <span class="logement-service-label">Parking</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Informations importantes -->
+    <div class="logement-section">
+      <div class="logement-important-note">
+        <h3 class="logement-note-title">⚠️ Informations importantes</h3>
+        <ul class="logement-note-list">
+          <li>Rencontrez toujours les bénéficiaires dans un lieu public avant de donner les clés</li>
+          <li>Prenez des précautions pour vérifier l'identité des bénéficiaires</li>
+          <li>Établissez des règles claires concernant la durée du séjour</li>
+          <li>Signalez tout comportement suspect aux autorités</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Boutons d'action -->
+    <div class="logement-button-group">
+      <button 
+        type="button" 
+        class="logement-btn logement-btn-secondary"
+        (click)="resetForm()">
+        ↺ Réinitialiser
+      </button>
+      
+      <button 
+        type="button" 
+        class="logement-btn logement-btn-primary"
+        (click)="submitDonation()"
+        [disabled]="isSubmitting || !donationRequest.region || !donationRequest.details">
+        <span *ngIf="!isSubmitting">🏠 Proposer ce logement</span>
+        <span *ngIf="isSubmitting">
+          <span class="logement-spinner"></span> Publication...
+        </span>
+      </button>
+    </div>
+
+    <!-- Message d'état -->
+    <div *ngIf="isSubmitting" class="logement-loading-state">
+      <div class="logement-spinner"></div>
+      <span>Publication de votre offre de logement en cours...</span>
+    </div>
+  </div>
+</div>

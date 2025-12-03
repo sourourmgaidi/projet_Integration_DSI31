@@ -1,0 +1,264 @@
+.education-donation-container {
+  max-width: 800px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.education-header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.education-header h1 {
+  font-size: 2.5rem;
+  color: #2c3e50;
+  margin-bottom: 0.5rem;
+}
+
+.education-header p {
+  font-size: 1.1rem;
+  color: #7f8c8d;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.education-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  padding: 2rem;
+  margin-bottom: 2rem;
+}
+
+.education-section {
+  margin-bottom: 2.5rem;
+  padding-bottom: 2.5rem;
+  border-bottom: 1px solid #eaeaea;
+}
+
+.education-section:last-of-type {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.education-section-title {
+  font-size: 1.4rem;
+  color: #2c3e50;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid #3498db;
+}
+
+.education-form-group {
+  margin-bottom: 1.5rem;
+}
+
+.education-form-label {
+  display: block;
+  font-weight: 600;
+  color: #34495e;
+  margin-bottom: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.education-required {
+  color: #e74c3c;
+}
+
+.education-form-control {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  background-color: #fafafa;
+}
+
+.education-form-control:focus {
+  outline: none;
+  border-color: #3498db;
+  background-color: white;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+.education-form-control:hover {
+  border-color: #bdc3c7;
+}
+
+.education-text-muted {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: #7f8c8d;
+}
+
+.education-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.education-details-section .education-grid {
+  margin-bottom: 0;
+}
+
+.education-number-input {
+  -moz-appearance: textfield;
+}
+
+.education-number-input::-webkit-outer-spin-button,
+.education-number-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.education-important-note {
+  background: #fff8e1;
+  border-left: 4px solid #ffb300;
+  padding: 1.25rem;
+  border-radius: 8px;
+}
+
+.education-note-title {
+  color: #5d4037;
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+  font-size: 1.1rem;
+}
+
+.education-note-list {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.education-note-list li {
+  margin-bottom: 0.5rem;
+  color: #5d4037;
+  line-height: 1.5;
+}
+
+.education-note-list li:last-child {
+  margin-bottom: 0;
+}
+
+.education-button-group {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+  margin-top: 2rem;
+}
+
+.education-btn {
+  padding: 0.875rem 2rem;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.education-btn-primary {
+  background: #3498db;
+  color: white;
+}
+
+.education-btn-primary:hover:not(:disabled) {
+  background: #2980b9;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+}
+
+.education-btn-primary:disabled {
+  background: #bdc3c7;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.education-btn-secondary {
+  background: #ecf0f1;
+  color: #2c3e50;
+}
+
+.education-btn-secondary:hover {
+  background: #d5dbdb;
+  transform: translateY(-2px);
+}
+
+.education-spinner {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: white;
+  animation: education-spin 1s ease-in-out infinite;
+}
+
+@keyframes education-spin {
+  to { transform: rotate(360deg); }
+}
+
+.education-loading-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding: 1.5rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+  color: #2c3e50;
+}
+
+.education-loading-state .education-spinner {
+  border: 2px solid rgba(52, 152, 219, 0.3);
+  border-top-color: #3498db;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .education-card {
+    padding: 1.5rem;
+  }
+  
+  .education-header h1 {
+    font-size: 2rem;
+  }
+  
+  .education-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .education-button-group {
+    flex-direction: column;
+  }
+  
+  .education-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .education-donation-container {
+    margin: 1rem auto;
+    padding: 0 0.75rem;
+  }
+  
+  .education-card {
+    padding: 1.25rem;
+  }
+  
+  .education-section-title {
+    font-size: 1.25rem;
+  }
+}
